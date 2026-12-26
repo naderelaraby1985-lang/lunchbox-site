@@ -755,7 +755,21 @@ section{ padding:30px 16px; }
   overflow-wrap:break-word;
 }
 .box-cta-row .btn{ flex:1 1 0; }
-.box-cta .box-cta-repeat{ width:100%; margin-top:6px; padding:9px 10px; font-size:12.5px; }
+.box-cta-row2{ margin-top:6px; }
+.box-cta-row2 .btn{ font-size:12.5px; padding:10px 8px; }
+.box-cta-row3 .btn{ font-size:12px; padding:10px 6px; line-height:1.25; }
+
+/* زرار «ابدأ من جديد» — صغير في هيدر صفحة العلب */
+.view-head{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.view-head .view-title{ margin:0; }
+.head-tools{ margin-inline-start:auto; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.reset-pill{
+  background:#fff; border:1.5px solid var(--line); text-decoration:none;
+  color:var(--red); font-family:inherit; font-size:12px; font-weight:800;
+  padding:7px 12px; border-radius:999px; cursor:pointer; white-space:nowrap;
+}
+.reset-pill:active{ transform:scale(.98); }
+.hist-pill{ color:var(--navy); }
 .box-cta .btn[disabled]{ opacity:.45; }
 
 .round-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
@@ -779,3 +793,28 @@ section{ padding:30px 16px; }
   .box-cta .btn{ font-size:12.5px; padding:12px 8px; }
   .round-circle{ width:74px; height:74px; }
 }
+
+/* زرار تعديل الصنف في صف العلبة */
+.box-row .ed{
+  width:28px; height:28px; border-radius:50%; border:1.5px solid var(--line);
+  background:#fff; color:var(--navy); font-size:13px; line-height:1; cursor:pointer;
+  font-family:inherit; flex:0 0 auto;
+}
+
+/* شاشة «الطلب اتبعت» بعد ما نبدأ من جديد */
+.sent-card{
+  background:#fff; border:1.5px solid var(--line); border-radius:22px;
+  padding:22px 18px; text-align:center; box-shadow:var(--shadow-sm);
+}
+.sent-ok{
+  width:56px; height:56px; border-radius:50%; margin:0 auto 10px;
+  background:var(--wa); color:#04381C; font-size:28px; font-weight:900;
+  display:grid; place-items:center;
+}
+.sent-card > b{ font-size:18px; display:block; }
+.sent-card > p{ color:var(--muted); font-size:13px; margin:6px auto 14px; max-width:34ch; line-height:1.6; }
+.sent-lines{ display:grid; grid-template-columns:auto 1fr; gap:6px 12px; text-align:start; margin:0 0 12px; font-size:13px; }
+.sent-lines span{ color:var(--muted); }
+.sent-lines b{ text-align:end; }
+.sent-card .sentbar{ margin:0 0 14px; text-align:start; }
+.sent-card .btn{ width:100%; }

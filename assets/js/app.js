@@ -143,7 +143,14 @@ const LUNCHBOX_CONFIG = {
       stepOf: function (i, n) { return (i + 1) + ' من ' + n; },
       finishBox: function (name) { return 'انتهيت من ' + name; },
       continueBox: 'استكمال العلبة',
-      finishOrder: 'انتهيت من الأوردر كاملاً',
+      editItem: 'تعديل',
+      sentOkTitle: 'الطلب اتبعت على واتساب',
+      sentOkBody: 'الطلب اتحفظ في طلباتك السابقة، والموقع بقى جاهز لأوردر جديد بعلبة فاضية.',
+      sentAtLbl: 'وقت الإرسال',
+      payLbl: 'الدفع',
+      boxesCountLbl: 'عدد العلب',
+      saveEdit: 'حفظ التعديل',
+      finishOrder: 'انتهيت من الأوردر',
       addNewBox: 'إضافة علبة جديدة',
       repeatPrev: 'تكرار العلبة السابقة',
       repeatPrevOf: function (name) { return 'تكرار ' + name; },
@@ -309,7 +316,14 @@ const LUNCHBOX_CONFIG = {
       stepOf: function (i, n) { return (i + 1) + ' of ' + n; },
       finishBox: function (name) { return 'Done with ' + name; },
       continueBox: 'Keep adding items',
-      finishOrder: 'Finish the whole order',
+      editItem: 'Edit',
+      sentOkTitle: 'Order sent on WhatsApp',
+      sentOkBody: 'The order is saved in your previous orders, and a fresh empty box is ready for a new one.',
+      sentAtLbl: 'Sent at',
+      payLbl: 'Payment',
+      boxesCountLbl: 'Boxes',
+      saveEdit: 'Save changes',
+      finishOrder: 'Finish the order',
       addNewBox: 'Add a new box',
       repeatPrev: 'Repeat the previous box',
       repeatPrevOf: function (name) { return 'Repeat ' + name; },
@@ -787,6 +801,7 @@ const LUNCHBOX_CONFIG = {
         '<span>' + e.qty + '</span>' +
         '<button type="button" data-qty="1" data-i="' + i + '" aria-label="+">+</button>' +
       '</div>' +
+      (it.sandwichable ? '<button type="button" class="ed" data-edit="' + i + '" aria-label="' + T().editItem + '">✎</button>' : '') +
       '<button type="button" class="rm" data-del="' + i + '" aria-label="×">×</button>' +
       '</div>';
   }
@@ -799,16 +814,18 @@ const LUNCHBOX_CONFIG = {
     /* التكرار بيظهر بس بعد ما تخلص علبة والعلبة الجديدة لسه فاضية */
     var showRepeat = !b.items.length && prevHas;
     return '<div class="box-cta">' +
-      '<div class="box-cta-row">' +
+      '<div class="box-cta-row box-cta-row3">' +
       (b.items.length
-        ? '<button type="button" class="btn btn-red" data-finish="1">' + s.finishBox(boxName(idx)) + '</button>' +
-          '<a class="btn btn-ghost" href="#/menu">' + s.continueBox + '</a>'
-        : '<button type="button" class="btn btn-red" data-finishorder="1">' + s.finishOrder + '</button>' +
-          '<a class="btn btn-ghost" href="#/menu">' + s.addNewBox + '</a>') +
+        ? '<button type="button" class="btn btn-red" data-finish="1">' + s.finishBox(boxName(idx)) + '</button>'
+        : '<button type="button" class="btn btn-ghost" data-finish="1" disabled>' + s.finishBox(boxName(idx)) + '</button>') +
+      '<button type="button" class="btn btn-ghost" data-finishorder="1">' + s.finishOrder + '</button>' +
+      '<a class="btn ' + (b.items.length ? 'btn-ghost' : 'btn-red') + '" href="#/menu">' + s.continueBox + '</a>' +
       '</div>' +
       (showRepeat
-        ? '<button type="button" class="btn btn-ghost box-cta-repeat" data-repeatprev="' + (idx - 1) + '">' +
-          s.repeatPrevOf(boxName(idx - 1)) + '</button>'
+        ? '<div class="box-cta-row box-cta-row2">' +
+            '<button type="button" class="btn btn-ghost" data-repeatprev="' + (idx - 1) + '">' +
+              s.repeatPrevOf(boxName(idx - 1)) + '</button>' +
+          '</div>'
         : '') +
       '</div>';
   }
@@ -822,7 +839,13 @@ const LUNCHBOX_CONFIG = {
     try { clip = JSON.parse(localStorage.getItem(CLIP_KEY) || 'null'); } catch (e) {}
 
     var head = backLink('#/menu', s.back) +
-      '<h1 class="view-title">' + s.boxTitle + '</h1>' +
+      '<div class="view-head">' +
+        '<h1 class="view-title">' + s.boxTitle + '</h1>' +
+        '<div class="head-tools">' +
+          '<a class="reset-pill hist-pill" href="#/history">' + s.historyShort + '</a>' +
+          '<button type="button" class="reset-pill" data-restart="1" aria-label="' + s.restart + '">↺ ' + s.restart + '</button>' +
+        '</div>' +
+      '</div>' +
       '<p class="view-sub">' + s.boxSub + '</p>';
 
     if (!allItems()) {
@@ -858,8 +881,7 @@ const LUNCHBOX_CONFIG = {
         (n > 1 ? '<button type="button" class="linkbtn danger" data-delbox="1">' + s.deleteBox + '</button>' : '') +
       '</div></div>';
 
-    var links = '<div class="foot-links"><a href="#/order">' + s.invoiceTitle + ' · ' + money(allTotal()) + '</a>' + histLink() +
-      '<button type="button" class="danger" data-restart="1">' + s.restart + '</button></div>';
+    var links = '<div class="foot-links"><a href="#/order">' + s.invoiceTitle + ' · ' + money(allTotal()) + '</a>' + histLink() + '</div>';
 
     return '<section class="view">' + head + boxCtaBar() + boxStepper() + dup + panel + links + '</section>';
   }
@@ -964,6 +986,25 @@ const LUNCHBOX_CONFIG = {
     var d = order.delivery;
 
     if (!allItems()) {
+      if (order.sent) {
+        var sn = order.sent;
+        return '<section class="view">' + backLink('#/menu', s.back) +
+          '<h1 class="view-title">' + s.invoiceTitle + '</h1>' +
+          '<div class="sent-card">' +
+            '<div class="sent-ok">✓</div>' +
+            '<b>' + s.sentOkTitle + '</b>' +
+            '<p>' + s.sentOkBody + '</p>' +
+            '<div class="sent-lines">' +
+              '<span>' + s.grandTotal + '</span><b>' + money(sn.total) + '</b>' +
+              '<span>' + s.boxesCountLbl + '</span><b>' + s.boxesN(sn.boxes || 0) + '</b>' +
+              '<span>' + s.payLbl + '</span><b>' + (sn.pay === 'wallet' ? s.payWallet : s.payCash) + '</b>' +
+              '<span>' + s.sentAtLbl + '</span><b>' + clockText(sn.at) + '</b>' +
+            '</div>' +
+            '<div class="sentbar"><span class="sb-ico">✓</span><span>' + s.savedToHistory +
+              ' <a href="#/history">' + s.viewHistory + '</a></span></div>' +
+            '<a class="btn btn-red" href="#/menu">' + s.emptyCta + '</a>' +
+          '</div></section>';
+      }
       return '<section class="view">' + backLink('#/box', s.backBoxes) +
         '<h1 class="view-title">' + s.invoiceTitle + '</h1>' +
         '<div class="empty"><p>' + s.invEmpty + '</p>' +
@@ -1056,7 +1097,7 @@ const LUNCHBOX_CONFIG = {
   }
 
   /* ---------------- شيت الاختيار ---------------- */
-  var sheetItem = null, sheetWrap = null, sheetSalad = '';
+  var sheetItem = null, sheetWrap = null, sheetSalad = '', editIndex = null;
 
   function openSheet(id) {
     var it = ITEMS[id];
@@ -1065,6 +1106,13 @@ const LUNCHBOX_CONFIG = {
     sheetItem = it;
     sheetWrap = it.sandwichable ? null : 'none';
     sheetSalad = '';
+    if (editIndex !== null) {
+      var eb = activeBox(), en = eb.items[editIndex];
+      if (en && en.id === id) {
+        sheetWrap = en.wrap || 'none';
+        sheetSalad = en.salad || '';
+      } else { editIndex = null; }
+    }
     drawSheet();
     $('#sheet').hidden = false;
     document.body.classList.add('no-scroll');
@@ -1074,7 +1122,7 @@ const LUNCHBOX_CONFIG = {
       $('#sheet').hidden = true;
       document.body.classList.remove('no-scroll');
     }
-    sheetItem = null; sheetWrap = null; sheetSalad = '';
+    sheetItem = null; sheetWrap = null; sheetSalad = ''; editIndex = null;
   }
   function closeSheetNav() {
     if (itemFromHash()) location.replace(baseHash());
@@ -1144,7 +1192,7 @@ const LUNCHBOX_CONFIG = {
 
     body += '<div class="sheet-foot"><div class="sheet-total"><b>' + money(total) + '</b><small>' + kcalText(totalKcal) + '</small></div>' +
       '<button type="button" class="btn btn-red sheet-add" id="sheetAdd"' + (ready ? '' : ' disabled') + '>' +
-      (ready ? s.add : s.needPick) + '</button></div>';
+      (ready ? (editIndex !== null ? s.saveEdit : s.add) : s.needPick) + '</button></div>';
     $('#sheetBody').innerHTML = body;
   }
 
@@ -1155,8 +1203,15 @@ const LUNCHBOX_CONFIG = {
     var salad = it.sandwichable ? sheetSalad : '';
     var b = activeBox();
     var found = null;
-    b.items.forEach(function (e) { if (e.id === it.id && (e.wrap || '') === wrap && (e.salad || '') === (salad || '')) found = e; });
-    if (found) found.qty += 1; else b.items.push({ id: it.id, wrap: wrap, salad: salad, qty: 1 });
+    if (editIndex !== null) {
+      var en = b.items[editIndex];
+      if (en && en.id === it.id) { en.wrap = wrap; en.salad = salad; found = en; }
+      editIndex = null;
+    }
+    if (!found) {
+      b.items.forEach(function (e) { if (e.id === it.id && (e.wrap || '') === wrap && (e.salad || '') === (salad || '')) found = e; });
+      if (found) found.qty += 1; else b.items.push({ id: it.id, wrap: wrap, salad: salad, qty: 1 });
+    }
     save();
     var bits = entryBits({ id: it.id, wrap: wrap, salad: salad, qty: 1 });
     var msg = T().added(nm(it) + (bits.length ? ' — ' + bits.join(' · ') : ''));
@@ -1280,15 +1335,19 @@ const LUNCHBOX_CONFIG = {
     }
     var btn = $('#stickyBtn');
     if (rn === 'order') {
-      btn.textContent = s.orderBtn; btn.className = 'btn btn-wa'; btn.disabled = !n;
+      btn.textContent = n ? s.orderBtn : s.ctaStart;
+      btn.className = n ? 'btn btn-wa' : 'btn btn-red';
+      btn.disabled = false;
     } else if (rn === 'box') {
-      /* الزرار الأساسي بقى فوق، فاللي تحت بيفتح الفاتورة */
-      btn.textContent = n ? s.invoiceTitle : s.ctaStart;
+      /* في صفحة العلب الشريط السفلي إجمالي بس — كل الأزرار فوق في شريط المرحلة */
+      btn.textContent = s.ctaStart;
       btn.className = 'btn btn-red'; btn.disabled = false;
     } else {
       btn.textContent = n ? s.goOrder : s.ctaStart;
       btn.className = 'btn btn-red'; btn.disabled = false;
     }
+    /* الزرار تحت بيختفي في صفحة العلب (المحتوى فيه أصناف) — الإجمالي بس هو اللي بيفضل */
+    btn.style.display = (rn === 'box' && n) ? 'none' : '';
     var lb = document.querySelectorAll('#lang button');
     for (var i = 0; i < lb.length; i++) lb[i].setAttribute('aria-pressed', String(lb[i].getAttribute('data-lang') === lang));
     document.title = lang === 'en' ? 'LUNCH BOX — school lunch box' : 'لانش بوكس | LUNCH BOX — علبة غداء المدرسة';
@@ -1347,39 +1406,29 @@ const LUNCHBOX_CONFIG = {
     }
     if (!snap) snap = pushHistory();
 
+    var payNow = (order.payment && order.payment.method) || 'cash';
     order.sent = {
-      at: snap.at, items: snap.items, total: snap.total,
+      at: snap.at, items: snap.items, total: snap.total, boxes: (snap.boxes || []).length,
       method: order.delivery.method, time: order.delivery.time,
-      pay: (order.payment && order.payment.method) || 'cash', histId: snap.id
+      pay: payNow, histId: snap.id
     };
+    /* الطلب اتبعت — نبدأ من جديد بعلبة فاضية (طلباتك السابقة زي ما هي) */
+    order.boxes = [newBox()];
+    order.active = 0;
     save();
-    app.innerHTML = invoiceView();
-    renderChrome();
-    window.scrollTo(0, 0);
+    if (routeName() === 'order') { app.innerHTML = invoiceView(); renderChrome(); window.scrollTo(0, 0); }
+    else location.hash = '#/order';
   }
 
   /* ---------------- خطوات العلبة: انتهيت / كرر / ابدأ من جديد ---------------- */
   function finishBox() {
     var s = T(), b = activeBox(), idx = order.active, n = order.boxes.length;
-    if (!b.items.length) {
-      if (n > 1) { order.boxes.splice(idx, 1); order.active = Math.min(idx, order.boxes.length - 1); save(); }
-      location.hash = '#/order';
-      return;
-    }
-    if (idx < n - 1) {
-      order.active = idx + 1;
-      save(); showBoxView();
-      toast(s.boxReady(boxName(idx)));
-      return;
-    }
-    if (n === 1) {
-      order.boxes.push(newBox());
-      order.active = 1;
-      save(); showBoxView();
-      toast(s.boxReady(boxName(idx)));
-      return;
-    }
-    location.hash = '#/order';
+    if (!b.items.length) { toast(s.finishEmpty); return; }
+    /* العلبة اللي بعدها: لو مفيش، بنعمل واحدة جديدة — ومش بنروح للفاتورة أبدًا من هنا */
+    if (idx === n - 1) order.boxes.push(newBox());
+    order.active = idx + 1;
+    save(); showBoxView();
+    toast(s.boxReady(boxName(idx)));
   }
 
   /* لو إنت في صفحة تانية، ارجع لصفحة العلب بالراوتر بدل ما ترسمها فوق */
@@ -1478,6 +1527,14 @@ const LUNCHBOX_CONFIG = {
 
     if (e.target.closest('[data-finish]')) { finishBox(); return; }
     if (e.target.closest('[data-finishorder]')) { finishOrder(); return; }
+    var edt = e.target.closest('[data-edit]');
+    if (edt) {
+      var ei = parseInt(edt.getAttribute('data-edit'), 10);
+      var ebx = activeBox();
+      if (ebx.items[ei]) { editIndex = ei; location.hash = baseHash() + '/i/' + ebx.items[ei].id; }
+      return;
+    }
+
     var rpb = e.target.closest('[data-repeatprev]');
     if (rpb) {
       var pi = parseInt(rpb.getAttribute('data-repeatprev'), 10);
@@ -1614,8 +1671,8 @@ const LUNCHBOX_CONFIG = {
 
   $('#stickyBtn').addEventListener('click', function () {
     var rn = routeName();
-    if (rn === 'order') { if (allItems()) sendOrder(); return; }
-    if (rn === 'box') { location.hash = allItems() ? '#/order' : '#/menu'; return; }
+    if (rn === 'order') { if (allItems()) sendOrder(); else location.hash = '#/menu'; return; }
+    if (rn === 'box') { if (allItems()) finishOrder(); else location.hash = '#/menu'; return; }
     location.hash = allItems() ? '#/order' : '#/menu';
   });
 
