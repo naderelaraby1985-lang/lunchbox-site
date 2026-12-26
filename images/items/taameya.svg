@@ -1,12 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"><ellipse cx="100" cy="176" rx="62" ry="8" fill="#0A1B47" opacity="0.07"/><g stroke="#0A1B47" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-  <circle cx="72" cy="118" r="30" fill="#9A8B45"/>
-  <circle cx="126" cy="104" r="28" fill="#A8964B"/>
-  <circle cx="100" cy="76" r="26" fill="#9A8B45"/>
-</g>
-<circle cx="62" cy="110" r="3.4" fill="#6E9B3A" opacity="0.9"/><circle cx="78" cy="126" r="3.4" fill="#6E9B3A" opacity="0.9"/><circle cx="84" cy="108" r="3.4" fill="#6E9B3A" opacity="0.9"/><circle cx="120" cy="96" r="3.4" fill="#6E9B3A" opacity="0.9"/><circle cx="134" cy="110" r="3.4" fill="#6E9B3A" opacity="0.9"/><circle cx="94" cy="68" r="3.4" fill="#6E9B3A" opacity="0.9"/><circle cx="108" cy="82" r="3.4" fill="#6E9B3A" opacity="0.9"/>
-<g stroke="#0A1B47" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-  <circle cx="122" cy="140" r="24" fill="#B5813B"/>
-</g>
-<circle cx="122" cy="140" r="15" fill="#6E9B3A" stroke="none"/>
-<circle cx="118" cy="136" r="2.6" fill="#8FBF4E" opacity="1"/><circle cx="127" cy="142" r="2.6" fill="#8FBF4E" opacity="1"/><circle cx="122" cy="146" r="2.6" fill="#8FBF4E" opacity="1"/>
-<path d="M52 148 q12 -12 26 -6" fill="none" stroke="#5C8A3A" stroke-width="5" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"><ellipse cx="100" cy="176" rx="62" ry="8" fill="#0A1B47" opacity="0.07"/><g stroke="#0A1B47" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><circle cx="72" cy="82" r="22" fill="#9A8B45"/><circle cx="112" cy="72" r="22" fill="#A8964B"/><circle cx="92" cy="116" r="22" fill="#9A8B45"/><circle cx="130" cy="110" r="20" fill="#A8964B"/></g><circle cx="66" cy="76" r="3" fill="#6E9B3A" opacity="0.95"/><circle cx="78" cy="90" r="3" fill="#6E9B3A" opacity="0.95"/><circle cx="108" cy="66" r="3" fill="#6E9B3A" opacity="0.95"/><circle cx="118" cy="80" r="3" fill="#6E9B3A" opacity="0.95"/><circle cx="86" cy="110" r="3" fill="#6E9B3A" opacity="0.95"/><circle cx="100" cy="122" r="3" fill="#6E9B3A" opacity="0.95"/><circle cx="126" cy="104" r="3" fill="#6E9B3A" opacity="0.95"/><circle cx="136" cy="116" r="3" fill="#6E9B3A" opacity="0.95"/></svg>

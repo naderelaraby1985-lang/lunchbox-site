@@ -1,44 +1,260 @@
 /* ============================================================
    لانش بوكس — بيانات الموقع (عربي / English)
    كل صنف له id ثابت، وصورته في images/items/<id>.svg
+   الأسعار والسعرات كلها في جدول واحد تحت اسم PRICING
    ============================================================ */
 
-/* أنواع العيش اللي تظهر لما تختار صنف */
-const BREADS = [
-  { id: 'fino',        name: 'فينو',  en: 'Fino roll' },
-  { id: 'kaiser',      name: 'كيزر',  en: 'Kaiser roll' },
-  { id: 'baladi',      name: 'بلدي',  en: 'Baladi flatbread' },
-  { id: 'white-bread', name: 'أبيض',  en: 'White bread' },
-  { id: 'syrian',      name: 'سوري',  en: 'Syrian flatbread' },
-  { id: 'toast',       name: 'توست',  en: 'Toast' }
+/* ============================================================
+   ✏️  جدول الأسعار والسعرات الحرارية — عدّل الأرقام هنا فقط
+   price = سعر القطعة الواحدة بالجنيه المصري
+   kcal  = السعرات الحرارية للقطعة الواحدة
+   (كل الأرقام تقديرية من السوق المصري — عدّلها بأسعارك الحقيقية)
+   ============================================================ */
+const PRICING = {
+  /* ---- فرع الفراخ ---- */
+  'chicken-burger':    { price: 18, kcal: 190 },
+  'chicken-kofta':     { price: 16, kcal: 170 },
+  'chicken-shawarma':  { price: 18, kcal: 180 },
+  'nuggets':           { price: 15, kcal: 160 },
+  'pane':              { price: 20, kcal: 200 },
+  'shish-tawook':      { price: 20, kcal: 190 },
+  'chicken-luncheon':  { price: 8,  kcal: 90  },
+  'turkey':            { price: 10, kcal: 80  },
+
+  /* ---- فرع اللحوم الحمراء ---- */
+  'sausage':           { price: 12, kcal: 200 },
+  'kofta':             { price: 18, kcal: 220 },
+  'kibbeh':            { price: 15, kcal: 180 },
+  'liver-alexandrian': { price: 18, kcal: 160 },
+  'liver-fried':       { price: 15, kcal: 170 },
+  'beef-shawarma':     { price: 20, kcal: 210 },
+  'hawawshi-full':     { price: 30, kcal: 420 },
+  'hawawshi-half':     { price: 18, kcal: 230 },
+  'hawawshi-mini':     { price: 10, kcal: 140 },
+  'sambousek':         { price: 10, kcal: 120 },
+  'hot-dog':           { price: 10, kcal: 150 },
+  'pastirma':          { price: 12, kcal: 110 },
+  'luncheon':          { price: 8,  kcal: 90  },
+
+  /* ---- فرع الأسماك ---- */
+  'shrimp':            { price: 35, kcal: 140 },
+  'calamari':          { price: 28, kcal: 160 },
+  'fish-fillet':       { price: 25, kcal: 180 },
+  'tuna':              { price: 18, kcal: 130 },
+
+  /* ---- الجبن ---- */
+  'cheese-roumy':      { price: 12, kcal: 90 },
+  'cheese-flamank':    { price: 10, kcal: 80 },
+  'cheese-cheddar':    { price: 10, kcal: 85 },
+  'cheese-white':      { price: 8,  kcal: 70 },
+  'cheese-baramili':   { price: 12, kcal: 90 },
+  'cheese-labneh':     { price: 8,  kcal: 60 },
+
+  /* ---- الخبز والأطباق ---- */
+  'fino-medium':       { price: 4,  kcal: 130 },
+  'fino-french':       { price: 6,  kcal: 160 },
+  'fino-petit':        { price: 3,  kcal: 90  },
+  'kaiser':            { price: 5,  kcal: 150 },
+  'white-bread':       { price: 3,  kcal: 120 },
+  'baladi':            { price: 3,  kcal: 140 },
+  'whole-grain':       { price: 5,  kcal: 130 },
+  'syrian':            { price: 5,  kcal: 160 },
+  'white-small':       { price: 2,  kcal: 80  },
+  'toast':             { price: 4,  kcal: 70  },
+  'toast-shapes':      { price: 6,  kcal: 90  },
+  'plate-small':       { price: 5,  kcal: 0   },
+  'plate-medium':      { price: 8,  kcal: 0   },
+  'plate-large':       { price: 12, kcal: 0   },
+
+  /* ---- البطاطس والفول والطعمية ---- */
+  'foul':              { price: 8,  kcal: 120 },
+  'taameya':           { price: 6,  kcal: 90  },
+  'fries':             { price: 10, kcal: 190 },
+  'fries-sticks':      { price: 10, kcal: 180 },
+  'chips':             { price: 8,  kcal: 150 },
+  'boiled-egg':        { price: 6,  kcal: 70  },
+  'fried-egg':         { price: 8,  kcal: 90  },
+  'egg-pastirma':      { price: 12, kcal: 130 },
+  'baba-ghanoush':     { price: 10, kcal: 80  },
+
+  /* ---- مخبوزات الفرن ---- */
+  'cupcake-choco':     { price: 12, kcal: 210 },
+  'cupcake':           { price: 10, kcal: 180 },
+  'baskout-bajwa':     { price: 10, kcal: 120 },
+  'baskout-malban':    { price: 10, kcal: 130 },
+  'croissant':         { price: 10, kcal: 200 },
+  'croissant-choco':   { price: 12, kcal: 240 },
+  'croissant-cheese':  { price: 12, kcal: 230 },
+  'pate-white':        { price: 12, kcal: 180 },
+  'pate-roumy':        { price: 14, kcal: 200 },
+  'pate':              { price: 10, kcal: 160 },
+  'pate-pastirma':     { price: 14, kcal: 210 },
+  'mini-pizza':        { price: 15, kcal: 220 },
+  'donut':             { price: 10, kcal: 230 },
+  'cookie':            { price: 8,  kcal: 120 },
+  'baskout-plain':     { price: 8,  kcal: 110 },
+  'cake':              { price: 15, kcal: 250 },
+  'cake-orange':       { price: 15, kcal: 230 },
+
+  /* ---- البيتزا (قطعة) ---- */
+  'pizza-tuna':        { price: 25, kcal: 250 },
+  'pizza-beef':        { price: 25, kcal: 280 },
+  'pizza-sausage':     { price: 22, kcal: 240 },
+  'pizza-shrimp':      { price: 30, kcal: 260 },
+  'pizza-chicken':     { price: 25, kcal: 270 },
+
+  /* ---- الفواكه ---- */
+  'apple':             { price: 10, kcal: 70 },
+  'orange':            { price: 7,  kcal: 60 },
+  'banana':            { price: 8,  kcal: 90 },
+  'strawberry':        { price: 15, kcal: 45 },
+  'mandarin':          { price: 7,  kcal: 40 },
+  'dates':             { price: 8,  kcal: 80 },
+  'kiwi':              { price: 10, kcal: 45 },
+  'pear':              { price: 10, kcal: 80 },
+  'guava':             { price: 8,  kcal: 60 },
+  'fruit-salad':       { price: 20, kcal: 120 },
+
+  /* ---- العصائر الفريش ---- */
+  'juice-banana-milk':    { price: 20, kcal: 180 },
+  'juice-orange':         { price: 15, kcal: 120 },
+  'juice-strawberry-milk':{ price: 20, kcal: 170 },
+  'juice-date-milk':      { price: 20, kcal: 170 },
+  'juice-guava-milk':     { price: 18, kcal: 160 },
+  'juice-lemon':          { price: 12, kcal: 90  },
+
+  /* ---- العصائر المعلبة ---- */
+  'can-apple':         { price: 12, kcal: 110 },
+  'can-orange':        { price: 12, kcal: 110 },
+  'can-guava':         { price: 12, kcal: 110 },
+  'can-pear':          { price: 12, kcal: 110 },
+  'can-mandarin':      { price: 12, kcal: 110 },
+  'can-banana-milk':   { price: 15, kcal: 150 },
+  'can-choco-milk':    { price: 15, kcal: 160 },
+  'can-date-milk':     { price: 15, kcal: 150 },
+  'can-strawberry-milk': { price: 15, kcal: 150 },
+
+  /* ---- منتجات الألبان ---- */
+  'yogurt-fruit':      { price: 8,  kcal: 130 },
+  'yogurt-plain':      { price: 6,  kcal: 90  },
+  'rice-pudding':      { price: 10, kcal: 180 },
+  'om-ali':            { price: 20, kcal: 320 },
+
+  /* ---- الخضروات والسلطات ---- */
+  'cucumber':          { price: 5,  kcal: 15 },
+  'carrot':            { price: 5,  kcal: 20 },
+  'cherry-tomato':     { price: 8,  kcal: 20 },
+  'green-salad':       { price: 10, kcal: 40 },
+  'tahini':            { price: 8,  kcal: 90 },
+  'mayo':              { price: 5,  kcal: 60 },
+  'coleslaw':          { price: 8,  kcal: 80 },
+
+  /* ---- حلويات السوبر ماركت ---- */
+  'gum':               { price: 3,  kcal: 5   },
+  'candy':             { price: 3,  kcal: 20  },
+  'chocolate':         { price: 10, kcal: 130 },
+  'lollipop':          { price: 3,  kcal: 25  },
+  'biscuit-choco':     { price: 8,  kcal: 120 },
+  'chips-bag':         { price: 10, kcal: 160 },
+  'cheetos':           { price: 10, kcal: 160 },
+  'damti':             { price: 5,  kcal: 90  },
+  'lik-rolls':         { price: 5,  kcal: 90  },
+  'jelly-cola':        { price: 5,  kcal: 70  },
+  'todo':              { price: 15, kcal: 180 },
+  'molto':             { price: 15, kcal: 220 },
+  'oreo':              { price: 10, kcal: 140 },
+
+  /* ---- المياه ---- */
+  'water-250':         { price: 3,  kcal: 0 },
+  'water-600':         { price: 5,  kcal: 0 },
+  'water-1l':          { price: 8,  kcal: 0 },
+
+  /* ---- سندوتشات جاهزة (حجم موحد + سلطة) ---- */
+  'rs-shawarma':       { price: 30, kcal: 420 },
+  'rs-beef-shawarma':  { price: 35, kcal: 460 },
+  'rs-liver':          { price: 25, kcal: 380 },
+  'rs-taameya':        { price: 15, kcal: 320 },
+  'rs-foul':           { price: 12, kcal: 300 },
+  'rs-fries':          { price: 15, kcal: 340 },
+  'rs-tuna':           { price: 25, kcal: 380 },
+  'rs-halloumi':       { price: 25, kcal: 400 },
+  'rs-roumy':          { price: 20, kcal: 360 },
+  'rs-sausage':        { price: 20, kcal: 400 },
+  'rs-kofta':          { price: 25, kcal: 430 },
+  'rs-shish':          { price: 30, kcal: 420 }
+};
+/* ========================================================== */
+
+/* الخبز اللي يظهر تحت كل صنف في اللحوم والجبن والبطاطس (من قسم الخبز) */
+const BREAD_IDS = [
+  'fino-medium', 'fino-french', 'fino-petit', 'kaiser', 'white-bread', 'baladi',
+  'whole-grain', 'syrian', 'white-small', 'toast', 'toast-shapes'
 ];
 
-const NO_BREAD = { id: '', name: 'بدون عيش', en: 'No bread' };
+/* الأطباق اللي تظهر تحت كل صنف (من قسم الخبز برضه) */
+const PLATE_IDS = ['plate-small', 'plate-medium', 'plate-large'];
+
+/* أنواع السلطة اللي تظهر لما تختار سندوتش (من قسم الخضروات والسلطات) */
+const SALAD_IDS = ['cucumber', 'carrot', 'cherry-tomato', 'green-salad', 'tahini', 'mayo', 'coleslaw'];
+
+/* التوصيل — الرسوم زي ما نادر حددها */
+const DELIVERY = {
+  fee: 20,                 // جنيه — للمنزل أو العمل
+  schoolFreeFrom: '07:00', // باب المدرسة مجانًا من
+  schoolFreeTo: '08:30',   // لحد
+  times: ['06:30', '07:00', '07:15', '07:30', '07:45', '08:00', '08:15', '08:30',
+          '09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '12:00', '12:30', '13:00'],
+  areaAr: 'أكتوبر، الشيخ زايد، حدائق الأهرام، حدائق أكتوبر، والمنطقة الصناعية بأكتوبر.',
+  areaEn: '6th of October, Sheikh Zayed, Hadayek Al Ahram, Hadayek October and the October industrial zone.'
+};
 
 /* الأقسام: كل قسم فيه مجموعات، وكل مجموعة فيها أصناف */
 const CATEGORIES = [
   {
-    id: 'meats',
+    id: 'meat',
     name: 'اللحوم', en: 'Meat',
-    tagline: 'سجق، كبدة، برجر، كفتة وفراخ',
-    taglineEn: 'Sausage, liver, burgers, kofta and chicken',
-    breads: ['fino', 'kaiser', 'baladi', 'white-bread', 'syrian', 'toast'],
+    tagline: 'فراخ، لحوم حمراء وأسماك',
+    taglineEn: 'Chicken, red meat and fish',
+    sandwichable: true,
     groups: [
       {
-        name: 'لحوم', en: 'Beef',
+        name: 'فراخ', en: 'Chicken',
         items: [
-          { id: 'sausage',     name: 'سجق',       en: 'Sausage' },
-          { id: 'liver',       name: 'كبدة',      en: 'Beef liver' },
-          { id: 'beef-burger', name: 'برجر لحمة', en: 'Beef burger' },
-          { id: 'kofta',       name: 'كفتة',      en: 'Kofta' }
+          { id: 'chicken-burger',   name: 'برجر فراخ',     en: 'Chicken burger' },
+          { id: 'chicken-kofta',    name: 'كفتة فراخ',     en: 'Chicken kofta' },
+          { id: 'chicken-shawarma', name: 'شاورما فراخ',   en: 'Chicken shawarma' },
+          { id: 'nuggets',          name: 'ناجتس',         en: 'Chicken nuggets' },
+          { id: 'pane',             name: 'بانيه',         en: 'Breaded chicken cutlet' },
+          { id: 'shish-tawook',     name: 'شيش طاووق',     en: 'Shish tawook' },
+          { id: 'chicken-luncheon', name: 'لانشون فراخ',   en: 'Chicken luncheon' },
+          { id: 'turkey',           name: 'تركي',          en: 'Turkey slices' }
         ]
       },
       {
-        name: 'الفراخ', en: 'Chicken',
+        name: 'لحوم حمراء', en: 'Red meat',
         items: [
-          { id: 'pane',           name: 'فراخ بانيه',   en: 'Breaded chicken cutlet' },
-          { id: 'strips',         name: 'فراخ ستريبس',  en: 'Chicken strips' },
-          { id: 'chicken-burger', name: 'برجر فراخ',    en: 'Chicken burger' }
+          { id: 'sausage',           name: 'سجق',              en: 'Sausage' },
+          { id: 'kofta',             name: 'كفتة',             en: 'Kofta' },
+          { id: 'kibbeh',            name: 'كبيبة',            en: 'Kibbeh' },
+          { id: 'liver-alexandrian', name: 'كبدة إسكندراني',   en: 'Alexandrian liver' },
+          { id: 'liver-fried',       name: 'كبدة مقلية',       en: 'Fried liver' },
+          { id: 'beef-shawarma',     name: 'شاورما لحمة',      en: 'Beef shawarma' },
+          { id: 'hawawshi-full',     name: 'رغيف حواوشي',      en: 'Hawawshi loaf' },
+          { id: 'hawawshi-half',     name: 'نصف رغيف حواوشي',  en: 'Half hawawshi' },
+          { id: 'hawawshi-mini',     name: 'ميني حواوشي',      en: 'Mini hawawshi' },
+          { id: 'sambousek',         name: 'سمبوسة لحمة مفرومة', en: 'Minced beef sambousek' },
+          { id: 'hot-dog',           name: 'سوسيس',            en: 'Sausage hot dog' },
+          { id: 'pastirma',          name: 'بسطرمة',           en: 'Pastirma' },
+          { id: 'luncheon',          name: 'لانشون',           en: 'Luncheon meat' }
+        ]
+      },
+      {
+        name: 'أسماك', en: 'Fish',
+        items: [
+          { id: 'shrimp',      name: 'جمبري',      en: 'Shrimp' },
+          { id: 'calamari',    name: 'كاليماري',   en: 'Calamari' },
+          { id: 'fish-fillet', name: 'سمك فيليه',  en: 'Fish fillet' },
+          { id: 'tuna',        name: 'تونة',       en: 'Tuna' }
         ]
       }
     ]
@@ -46,115 +262,145 @@ const CATEGORIES = [
   {
     id: 'cheese',
     name: 'الجبن', en: 'Cheese',
-    tagline: 'بيضاء، رومي، شيدر، موتزاريلا، كريمي',
-    taglineEn: 'White, roumi, cheddar, mozzarella, cream',
-    breads: ['fino', 'kaiser', 'baladi', 'white-bread'],
+    tagline: 'رومي، فلمنك، شيدر، بيضا، براميلي، لبنة',
+    taglineEn: 'Roumi, flamank, cheddar, white, baramili, labneh',
+    sandwichable: true,
     groups: [
       {
         name: '', en: '',
         items: [
-          { id: 'cheese-white',      name: 'جبنة بيضاء',      en: 'White cheese' },
-          { id: 'cheese-roumy',      name: 'جبنة رومي',       en: 'Roumi cheese' },
-          { id: 'cheese-cheddar',    name: 'جبنة شيدر',       en: 'Cheddar' },
-          { id: 'cheese-mozzarella', name: 'جبنة موتزاريلا',  en: 'Mozzarella' },
-          { id: 'cheese-creamy',     name: 'جبنة كريمي',      en: 'Cream cheese' }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'sandwiches',
-    name: 'السندوتشات', en: 'Sandwiches',
-    tagline: 'سندوتشات جاهزة بالعيش اللي تختاره',
-    taglineEn: 'Ready sandwiches with the bread you pick',
-    breads: ['fino', 'kaiser', 'baladi', 'white-bread', 'syrian', 'toast'],
-    groups: [
-      {
-        name: '', en: '',
-        items: [
-          { id: 'sand-shawarma', name: 'ساندوتش شاورما فراخ',       en: 'Chicken shawarma sandwich' },
-          { id: 'sand-shish',    name: 'ساندوتش شيش طاووق',         en: 'Shish tawook sandwich' },
-          { id: 'sand-kibda',    name: 'ساندوتش كبدة إسكندراني',    en: 'Alexandrian liver sandwich' },
-          { id: 'sand-tuna',     name: 'ساندوتش تونة',              en: 'Tuna sandwich' },
-          { id: 'sand-pastirma', name: 'ساندوتش بسطرمة بالبيض',     en: 'Pastirma and egg sandwich' },
-          { id: 'sand-halloumi', name: 'ساندوتش حلومي مشوي',        en: 'Grilled halloumi sandwich' },
-          { id: 'sand-fries',    name: 'ساندوتش بطاطس',             en: 'Fries sandwich' },
-          { id: 'sand-taameya',  name: 'ساندوتش طعمية',             en: 'Falafel sandwich' }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'hot',
-    name: 'البطاطس والأصناف الساخنة', en: 'Hot sides',
-    tagline: 'بطاطس، فول، طعمية، مسقعة، بيض',
-    taglineEn: 'Fries, fava beans, falafel, moussaka, eggs',
-    groups: [
-      {
-        name: '', en: '',
-        items: [
-          { id: 'fries',      name: 'بطاطس',      en: 'French fries' },
-          { id: 'foul',       name: 'فول',        en: 'Fava beans' },
-          { id: 'taameya',    name: 'طعمية',      en: 'Falafel' },
-          { id: 'moussaka',   name: 'مسقعة',      en: 'Moussaka' },
-          { id: 'fried-egg',  name: 'بيض مقلي',   en: 'Fried egg' },
-          { id: 'boiled-egg', name: 'بيض مسلوق',  en: 'Boiled egg' }
+          { id: 'cheese-roumy',    name: 'جبن رومي',     en: 'Roumi cheese' },
+          { id: 'cheese-flamank',  name: 'جبن فلمنك',    en: 'Flamank cheese' },
+          { id: 'cheese-cheddar',  name: 'جبن شيدر',     en: 'Cheddar cheese' },
+          { id: 'cheese-white',    name: 'جبنة بيضا',    en: 'White cheese' },
+          { id: 'cheese-baramili', name: 'جبنة براميلي', en: 'Baramili cheese' },
+          { id: 'cheese-labneh',   name: 'جبنة لبنة',    en: 'Labneh' }
         ]
       }
     ]
   },
   {
     id: 'bread',
-    name: 'العيش', en: 'Bread',
-    tagline: 'توست، فينو، أبيض، بلدي، سوري، كايزر',
-    taglineEn: 'Toast, fino, white, baladi, Syrian, kaiser',
+    name: 'الخبز', en: 'Bread',
+    tagline: 'فينو، كيذر، بلدي، سوري، توست والأطباق',
+    taglineEn: 'Fino, kaiser, baladi, Syrian, toast and plates',
+    groups: [
+      {
+        name: 'خبز', en: 'Bread',
+        items: [
+          { id: 'fino-medium',  name: 'فينو حجم متوسط',  en: 'Medium fino roll' },
+          { id: 'fino-french',  name: 'فينو فرنساوي',    en: 'French fino roll' },
+          { id: 'fino-petit',   name: 'فينو بيتي بان',   en: 'Petit pain fino' },
+          { id: 'kaiser',       name: 'كيذر',            en: 'Kaiser roll' },
+          { id: 'white-bread',  name: 'عيش أبيض',        en: 'White bread' },
+          { id: 'baladi',       name: 'عيش أسمر بلدي',   en: 'Baladi brown bread' },
+          { id: 'whole-grain',  name: 'عيش حبة كاملة',   en: 'Whole grain bread' },
+          { id: 'syrian',       name: 'عيش سوري',        en: 'Syrian flatbread' },
+          { id: 'white-small',  name: 'عيش أبيض صغير',   en: 'Small white roll' },
+          { id: 'toast',        name: 'توست',            en: 'Toast slices' },
+          { id: 'toast-shapes', name: 'توست أشكال',      en: 'Shaped toast' }
+        ]
+      },
+      {
+        name: 'أطباق', en: 'Plates',
+        items: [
+          { id: 'plate-small',  name: 'طبق صغير',  en: 'Small plate' },
+          { id: 'plate-medium', name: 'طبق متوسط', en: 'Medium plate' },
+          { id: 'plate-large',  name: 'طبق كبير',  en: 'Large plate' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'sides',
+    name: 'البطاطس والفول والطعمية', en: 'Potato, beans and falafel',
+    tagline: 'فول، طعمية، بطاطس وبيض',
+    taglineEn: 'Fava beans, falafel, potato and eggs',
+    sandwichable: true,
     groups: [
       {
         name: '', en: '',
         items: [
-          { id: 'toast',       name: 'توست',      en: 'Toast' },
-          { id: 'fino',        name: 'فينو',      en: 'Fino roll' },
-          { id: 'white-bread', name: 'عيش أبيض',  en: 'White bread' },
-          { id: 'baladi',      name: 'عيش بلدي',  en: 'Baladi flatbread' },
-          { id: 'syrian',      name: 'عيش سوري',  en: 'Syrian flatbread' },
-          { id: 'kaiser',      name: 'كايزر',     en: 'Kaiser roll' }
+          { id: 'foul',          name: 'فول',               en: 'Fava beans' },
+          { id: 'taameya',       name: 'طعمية',             en: 'Falafel' },
+          { id: 'fries',         name: 'بطاطس مقليه',       en: 'French fries' },
+          { id: 'fries-sticks',  name: 'بطاطس محمرة صوابع', en: 'Fried potato sticks' },
+          { id: 'chips',         name: 'بطاطس شيبس',        en: 'Potato chips' },
+          { id: 'boiled-egg',    name: 'بيض مسلوق',         en: 'Boiled egg' },
+          { id: 'fried-egg',     name: 'بيض مقلي',          en: 'Fried egg' },
+          { id: 'egg-pastirma',  name: 'بيض بالبسطرمة',     en: 'Egg with pastirma' },
+          { id: 'baba-ghanoush', name: 'بابا غنوج',         en: 'Baba ghanoush' }
         ]
       }
     ]
   },
   {
     id: 'bakery',
-    name: 'المخبوزات', en: 'Bakery',
-    tagline: 'الفرن الأفرنجي: بقسماط، باتيه، كرواسون',
-    taglineEn: 'Date biscotti, puff pastry, croissant',
+    name: 'مخبوزات الفرن', en: 'Bakery',
+    tagline: 'كرواسون، باتيه، كيك، بقسماط',
+    taglineEn: 'Croissant, puff pastry, cake, biscotti',
     groups: [
       {
         name: '', en: '',
         items: [
-          { id: 'baskout-bajwa',  name: 'بقسماط بعجوة',      en: 'Date biscotti' },
-          { id: 'baskout-malban', name: 'بقسماط بملبن',      en: 'Turkish delight biscotti' },
-          { id: 'pate',           name: 'باتيه',             en: 'Puff pastry' },
-          { id: 'croissant',      name: 'كرواسون',           en: 'Croissant' },
-          { id: 'danish',         name: 'دانش بالشوكولاتة',  en: 'Chocolate danish' },
-          { id: 'cinnamon-roll',  name: 'سينابون',           en: 'Cinnamon roll' }
+          { id: 'cupcake-choco',    name: 'كب كيك شوكولاته',      en: 'Chocolate cupcake' },
+          { id: 'cupcake',          name: 'كب كيك',               en: 'Cupcake' },
+          { id: 'baskout-bajwa',    name: 'بقسماط بعجوة',         en: 'Date biscotti' },
+          { id: 'baskout-malban',   name: 'بقسماط بملبن',         en: 'Turkish delight biscotti' },
+          { id: 'croissant',        name: 'كرواسون ساده',         en: 'Plain croissant' },
+          { id: 'croissant-choco',  name: 'كرواسون شيكولاته',     en: 'Chocolate croissant' },
+          { id: 'croissant-cheese', name: 'كرواسون جبنه',         en: 'Cheese croissant' },
+          { id: 'pate-white',       name: 'باتيه جبنه بيضا',      en: 'White cheese puff' },
+          { id: 'pate-roumy',       name: 'باتيه جبنه رومي',      en: 'Roumi cheese puff' },
+          { id: 'pate',             name: 'باتيه ساده',           en: 'Plain puff pastry' },
+          { id: 'pate-pastirma',    name: 'باتيه جبنه و بسطرمه',  en: 'Cheese and pastirma puff' },
+          { id: 'mini-pizza',       name: 'ميني بيتزا',           en: 'Mini pizza' },
+          { id: 'donut',            name: 'دوناتس',               en: 'Donut' },
+          { id: 'cookie',           name: 'كوكيز',                en: 'Cookie' },
+          { id: 'baskout-plain',    name: 'بقسماط ساده',          en: 'Plain biscotti' },
+          { id: 'cake',             name: 'كيك',                  en: 'Cake slice' },
+          { id: 'cake-orange',      name: 'كيك برتقال',           en: 'Orange cake slice' }
         ]
       }
     ]
   },
   {
-    id: 'sweets',
-    name: 'الحلويات', en: 'Sweets',
-    tagline: 'بسكويت، كيكة، مصاصة، بونبوني',
-    taglineEn: 'Biscuits, cake, lollipop, candy',
+    id: 'pizza',
+    name: 'البيتزا', en: 'Pizza',
+    tagline: 'قطعة بيتزا بكل الأنواع',
+    taglineEn: 'Pizza by the slice',
     groups: [
       {
         name: '', en: '',
         items: [
-          { id: 'biscuit-plain', name: 'بسكويت سادة',           en: 'Plain biscuit' },
-          { id: 'biscuit-choco', name: 'بسكويت بالشوكولاتة',    en: 'Chocolate biscuit' },
-          { id: 'cake',          name: 'كيكة',                  en: 'Cake slice' },
-          { id: 'lollipop',      name: 'مصاصة',                 en: 'Lollipop' },
-          { id: 'candy',         name: 'بونبوني',               en: 'Candy' }
+          { id: 'pizza-tuna',    name: 'قطعة بيتزا تونه',         en: 'Tuna pizza slice' },
+          { id: 'pizza-beef',    name: 'قطعة بيتزا لحمه',         en: 'Beef pizza slice' },
+          { id: 'pizza-sausage', name: 'قطعة بيتزا سوسيس',        en: 'Sausage pizza slice' },
+          { id: 'pizza-shrimp',  name: 'قطعة بيتزا جمبرى',        en: 'Shrimp pizza slice' },
+          { id: 'pizza-chicken', name: 'قطعة بيتزا تشيكين رانش',  en: 'Chicken ranch pizza slice' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'fruits',
+    name: 'الفواكه', en: 'Fruit',
+    tagline: 'فاكهة طازة',
+    taglineEn: 'Fresh fruit',
+    groups: [
+      {
+        name: '', en: '',
+        items: [
+          { id: 'apple',      name: 'تفاح',       en: 'Apple' },
+          { id: 'orange',     name: 'برتقال',     en: 'Orange' },
+          { id: 'banana',     name: 'موز',        en: 'Banana' },
+          { id: 'strawberry', name: 'فراوله',     en: 'Strawberry' },
+          { id: 'mandarin',   name: 'يوسفي',      en: 'Mandarin' },
+          { id: 'dates',      name: 'تمر',        en: 'Dates' },
+          { id: 'kiwi',       name: 'كيوى',       en: 'Kiwi' },
+          { id: 'pear',       name: 'كمثرى',      en: 'Pear' },
+          { id: 'guava',      name: 'جوافه',      en: 'Guava' },
+          { id: 'fruit-salad', name: 'فروت سلاط', en: 'Fruit salad' }
         ]
       }
     ]
@@ -166,42 +412,186 @@ const CATEGORIES = [
     taglineEn: 'Fresh or canned',
     groups: [
       {
-        name: 'فريش', en: 'Fresh',
+        name: 'عصائر فريش', en: 'Fresh juices',
         items: [
-          { id: 'juice-orange', name: 'عصير برتقال فريش', en: 'Fresh orange juice' },
-          { id: 'juice-mango',  name: 'عصير مانجو فريش',  en: 'Fresh mango juice' },
-          { id: 'juice-apple',  name: 'عصير تفاح فريش',   en: 'Fresh apple juice' }
+          { id: 'juice-banana-milk',     name: 'موز باللبن',       en: 'Banana milkshake' },
+          { id: 'juice-orange',          name: 'برتقال',           en: 'Orange juice' },
+          { id: 'juice-strawberry-milk', name: 'فراوله باللبن',    en: 'Strawberry milkshake' },
+          { id: 'juice-date-milk',       name: 'تمر باللبن',       en: 'Date milkshake' },
+          { id: 'juice-guava-milk',      name: 'جوافه باللبن',     en: 'Guava milkshake' },
+          { id: 'juice-lemon',           name: 'ليمون',            en: 'Lemon juice' }
         ]
       },
       {
-        name: 'معلبات وكرتون', en: 'Canned and cartons',
+        name: 'عصائر معلبة', en: 'Canned juices',
         items: [
-          { id: 'can-orange', name: 'عصير برتقال معلب',  en: 'Canned orange juice' },
-          { id: 'can-mango',  name: 'عصير مانجو معلب',   en: 'Canned mango juice' },
-          { id: 'box-apple',  name: 'عصير تفاح كرتون',   en: 'Apple juice box' }
+          { id: 'can-apple',           name: 'تفاح',           en: 'Apple juice' },
+          { id: 'can-orange',          name: 'برتقال',         en: 'Orange juice' },
+          { id: 'can-guava',           name: 'جوافه',          en: 'Guava juice' },
+          { id: 'can-pear',            name: 'كمثرى',          en: 'Pear juice' },
+          { id: 'can-mandarin',        name: 'يوسفي',          en: 'Mandarin juice' },
+          { id: 'can-banana-milk',     name: 'موز باللبن',     en: 'Banana milk' },
+          { id: 'can-choco-milk',      name: 'شيكولاته باللبن', en: 'Chocolate milk' },
+          { id: 'can-date-milk',       name: 'تمر باللبن',     en: 'Date milk' },
+          { id: 'can-strawberry-milk', name: 'فراوله باللبن',  en: 'Strawberry milk' }
         ]
       }
     ]
   },
   {
-    id: 'fruits',
-    name: 'الفواكه', en: 'Fruit',
-    tagline: 'فاكهة الموسم طازة',
-    taglineEn: 'Fresh seasonal fruit',
+    id: 'dairy',
+    name: 'منتجات الألبان', en: 'Dairy',
+    tagline: 'زبادي، أرز باللبن، أم علي',
+    taglineEn: 'Yogurt, rice pudding, om ali',
     groups: [
       {
         name: '', en: '',
         items: [
-          { id: 'apple',      name: 'تفاحة',   en: 'Apple' },
-          { id: 'banana',     name: 'موزة',    en: 'Banana' },
-          { id: 'orange',     name: 'برتقالة', en: 'Orange' },
-          { id: 'grapes',     name: 'عنب',     en: 'Grapes' },
-          { id: 'watermelon', name: 'بطيخ',    en: 'Watermelon' },
-          { id: 'strawberry', name: 'فراولة',  en: 'Strawberry' },
-          { id: 'mango',      name: 'مانجو',   en: 'Mango' },
-          { id: 'dates',      name: 'تمر',     en: 'Dates' }
+          { id: 'yogurt-fruit', name: 'زبادى فاكهه', en: 'Fruit yogurt' },
+          { id: 'yogurt-plain', name: 'زبادى ساده',  en: 'Plain yogurt' },
+          { id: 'rice-pudding', name: 'أرز باللبن',  en: 'Rice pudding' },
+          { id: 'om-ali',       name: 'ام على',      en: 'Om Ali' }
         ]
       }
     ]
+  },
+  {
+    id: 'salads',
+    name: 'الخضروات و السلطات', en: 'Vegetables and salads',
+    tagline: 'خيار، جزر، سلطة، طحينة، كول سلو',
+    taglineEn: 'Cucumber, carrot, salad, tahini, coleslaw',
+    groups: [
+      {
+        name: '', en: '',
+        items: [
+          { id: 'cucumber',      name: 'خيار',          en: 'Cucumber' },
+          { id: 'carrot',        name: 'جزر',           en: 'Carrot' },
+          { id: 'cherry-tomato', name: 'طماطم شيرى',    en: 'Cherry tomato' },
+          { id: 'green-salad',   name: 'سلطه خضراء',    en: 'Green salad' },
+          { id: 'tahini',        name: 'طحينه',         en: 'Tahini dip' },
+          { id: 'mayo',          name: 'مايونيز',       en: 'Mayonnaise' },
+          { id: 'coleslaw',      name: 'كول سلو',       en: 'Coleslaw' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'sweets',
+    name: 'الحلويات من السوبر ماركت', en: 'Supermarket sweets',
+    tagline: 'شيبس، شوكولاته، بسكويت، مصاصة',
+    taglineEn: 'Chips, chocolate, biscuits, lollipop',
+    groups: [
+      {
+        name: '', en: '',
+        items: [
+          { id: 'gum',           name: 'لبان',              en: 'Chewing gum' },
+          { id: 'candy',         name: 'بونبونى',           en: 'Candy' },
+          { id: 'chocolate',     name: 'شيكولاته ساده',     en: 'Plain chocolate' },
+          { id: 'lollipop',      name: 'مصاصه',             en: 'Lollipop' },
+          { id: 'biscuit-choco', name: 'بسكويت بالشوكولاته', en: 'Chocolate biscuit' },
+          { id: 'chips-bag',     name: 'شيبس',              en: 'Chips' },
+          { id: 'cheetos',       name: 'شيتوس',             en: 'Cheese puffs' },
+          { id: 'damti',         name: 'دمتى',              en: 'Damti cake bar' },
+          { id: 'lik-rolls',     name: 'ليك رولز',          en: 'Lik rolls' },
+          { id: 'jelly-cola',    name: 'جيلى كولا',         en: 'Jelly cola' },
+          { id: 'todo',          name: 'تودو',              en: 'Todo wafer' },
+          { id: 'molto',         name: 'مولتو',             en: 'Molto croissant' },
+          { id: 'oreo',          name: 'اوريو',             en: 'Oreo cookies' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'water',
+    name: 'المياه', en: 'Water',
+    tagline: 'زجاجات مياه',
+    taglineEn: 'Bottled water',
+    groups: [
+      {
+        name: '', en: '',
+        items: [
+          { id: 'water-250', name: 'زجاجه صغيره جدا', en: 'Small bottle (250 ml)' },
+          { id: 'water-600', name: 'زجاجه صغيره',     en: 'Bottle (600 ml)' },
+          { id: 'water-1l',  name: 'زجاجه لتر',       en: 'Bottle (1 litre)' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'ready',
+    name: 'سندوتشات جاهزه', en: 'Ready sandwiches',
+    tagline: 'كل السندوتشات بالسلطه — حجم سندوتش موحد',
+    taglineEn: 'All sandwiches come with salad — one standard size',
+    groups: [
+      {
+        name: '', en: '',
+        items: [
+          { id: 'rs-shawarma',      name: 'ساندوتش شاورما فراخ',   en: 'Chicken shawarma sandwich' },
+          { id: 'rs-beef-shawarma', name: 'ساندوتش شاورما لحمة',   en: 'Beef shawarma sandwich' },
+          { id: 'rs-liver',         name: 'ساندوتش كبدة إسكندراني', en: 'Alexandrian liver sandwich' },
+          { id: 'rs-taameya',       name: 'ساندوتش طعمية',         en: 'Falafel sandwich' },
+          { id: 'rs-foul',          name: 'ساندوتش فول',           en: 'Fava bean sandwich' },
+          { id: 'rs-fries',         name: 'ساندوتش بطاطس',         en: 'Fries sandwich' },
+          { id: 'rs-tuna',          name: 'ساندوتش تونة',          en: 'Tuna sandwich' },
+          { id: 'rs-halloumi',      name: 'ساندوتش حلومي',         en: 'Halloumi sandwich' },
+          { id: 'rs-roumy',         name: 'ساندوتش جبنة رومي',     en: 'Roumi cheese sandwich' },
+          { id: 'rs-sausage',       name: 'ساندوتش سجق',           en: 'Sausage sandwich' },
+          { id: 'rs-kofta',         name: 'ساندوتش كفتة',          en: 'Kofta sandwich' },
+          { id: 'rs-shish',         name: 'ساندوتش شيش طاووق',     en: 'Shish tawook sandwich' }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'readybox',
+    name: 'لانش بوكس جاهز', en: 'Ready lunch boxes',
+    tagline: 'علب جاهزة تختارها وتعدّل فيها',
+    taglineEn: 'Ready boxes you can pick and then edit',
+    readyBoxes: true,
+    groups: []
+  }
+];
+
+/* العلب الجاهزة — كل علبة بتتفتح كعلبة جديدة تقدر تعدّل فيها */
+const READY_BOXES = [
+  {
+    id: 'kids-1', name: 'علبة ١ — ساندوتش فراخ', en: 'Box 1 — Chicken sandwich',
+    items: [{ id: 'pane', wrap: 'b:fino-medium' }, { id: 'juice-orange' }, { id: 'apple' }]
+  },
+  {
+    id: 'kids-2', name: 'علبة ٢ — ساندوتش جبنة', en: 'Box 2 — Cheese sandwich',
+    items: [{ id: 'cheese-cheddar', wrap: 'b:kaiser' }, { id: 'can-apple' }, { id: 'banana' }]
+  },
+  {
+    id: 'kids-3', name: 'علبة ٣ — سجق وزبادي', en: 'Box 3 — Sausage and yogurt',
+    items: [{ id: 'sausage', wrap: 'b:fino-medium' }, { id: 'yogurt-fruit' }, { id: 'water-600' }]
+  },
+  {
+    id: 'kids-4', name: 'علبة ٤ — كفتة وسلطة', en: 'Box 4 — Kofta and salad',
+    items: [{ id: 'kofta', wrap: 'b:baladi', salad: 'coleslaw' }, { id: 'orange' }, { id: 'water-600' }]
+  },
+  {
+    id: 'kids-5', name: 'علبة ٥ — طعمية وفول', en: 'Box 5 — Falafel and beans',
+    items: [{ id: 'taameya', wrap: 'b:baladi', salad: 'tahini' }, { id: 'foul', wrap: 'b:baladi' }, { id: 'cucumber' }]
+  },
+  {
+    id: 'kids-6', name: 'علبة ٦ — تونة وتوست', en: 'Box 6 — Tuna and toast',
+    items: [{ id: 'tuna', wrap: 'b:toast', salad: 'green-salad' }, { id: 'juice-lemon' }, { id: 'strawberry' }]
+  },
+  {
+    id: 'kids-7', name: 'علبة ٧ — بطاطس وكيزر', en: 'Box 7 — Fries and kaiser',
+    items: [{ id: 'fries', wrap: 'b:kaiser', salad: 'mayo' }, { id: 'juice-orange' }, { id: 'dates' }]
+  },
+  {
+    id: 'kids-8', name: 'علبة ٨ — جبنة بيضا وحبة كاملة', en: 'Box 8 — White cheese and whole grain',
+    items: [{ id: 'cheese-white', wrap: 'b:whole-grain' }, { id: 'cherry-tomato' }, { id: 'kiwi' }]
+  },
+  {
+    id: 'kids-9', name: 'علبة ٩ — فطار مصري', en: 'Box 9 — Egyptian breakfast',
+    items: [{ id: 'foul', wrap: 'b:baladi' }, { id: 'boiled-egg' }, { id: 'cheese-white', wrap: 'b:white-bread' }, { id: 'juice-lemon' }]
+  },
+  {
+    id: 'kids-10', name: 'علبة ١٠ — حلو وفاكهة', en: 'Box 10 — Sweet and fruit',
+    items: [{ id: 'croissant-choco' }, { id: 'juice-banana-milk' }, { id: 'fruit-salad' }]
   }
 ];

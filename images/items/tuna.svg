@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200"><ellipse cx="100" cy="176" rx="62" ry="8" fill="#0A1B47" opacity="0.07"/><ellipse cx="100" cy="70" rx="56" ry="20" fill="#C9CFD8" stroke="#0A1B47" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M44 70 L44 132 Q100 156 156 132 L156 70" fill="#B7BFC9" stroke="#0A1B47" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <ellipse cx="100" cy="70" rx="42" ry="14" fill="#8E97A3"/>
+    <rect x="44" y="92" width="112" height="40" fill="#EB2023" stroke="#0A1B47" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    <text x="100" y="118" text-anchor="middle" font-family="Arial" font-size="17" font-weight="bold" fill="#ffffff">TUNA</text>
+    <ellipse cx="100" cy="132" rx="56" ry="18" fill="#A6AEBA" stroke="#0A1B47" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <g fill="#F0BC5C"><circle cx="150" cy="152" r="9"/><circle cx="168" cy="140" r="7"/></g></svg>
