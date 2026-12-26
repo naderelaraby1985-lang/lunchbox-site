@@ -735,6 +735,16 @@ const LUNCHBOX_CONFIG = {
       '</a>';
   }
 
+  /* كارت صغير لفهرس ٣ في الصف */
+  function gridCard(c) {
+    var s = T();
+    var first = c.readyBoxes ? ITEMS[READY_BOXES[0].items[0].id] : ITEMS[catItems(c)[0].id];
+    var lbl = lang === 'en' ? (c.shortEn || c.en) : (c.short || c.name);
+    return '<a class="cat-card" href="#/s/' + c.id + '">' +
+      '<span class="sec-thumbs">' + img(first, 'thumb') + '</span>' +
+      '<b>' + lbl + '</b></a>';
+  }
+
   /* آخر أقسام بتتعرض كدوائر جنب بعض في صف بعرض الصفحة */
   function roundCard(c) {
     var s = T(), first, meta;
@@ -753,25 +763,21 @@ const LUNCHBOX_CONFIG = {
     }
     return '<a class="round-card" href="#/s/' + c.id + '">' +
       '<span class="round-circle">' + first + '</span>' +
-      '<b>' + (lang === 'en' ? c.en : c.name) + '</b>' +
+      '<b>' + (lang === 'en' ? (c.shortEn || c.en) : (c.short || c.name)) + '</b>' +
       '<small>' + meta + '</small></a>';
   }
 
   function menuView() {
     var s = T();
-    var right = CATEGORIES.slice(0, INDEX_RIGHT_COUNT);
-    var rest = CATEGORIES.slice(INDEX_RIGHT_COUNT);
-    var rounds = rest.slice(Math.max(0, rest.length - INDEX_ROUND_COUNT));
-    var left = rest.slice(0, Math.max(0, rest.length - rounds.length));
+    /* آخر صف: السندوتشات الجاهزة + اللانش بوكس الجاهز، والباقي شبكة ٣ في الصف */
+    var closing = CATEGORIES.filter(function (c) { return c.id === 'ready' || c.id === 'readybox'; });
+    var main = CATEGORIES.filter(function (c) { return closing.indexOf(c) === -1; });
     return '<section class="view">' +
       backLink('#/', lang === 'ar' ? 'الرئيسية' : 'Home') +
       '<h1 class="view-title">' + s.menuTitle + '</h1>' +
       '<p class="view-sub">' + s.menuSub + '</p>' +
-      '<div class="index-cols">' +
-        '<div class="index-col">' + right.map(function (c) { return sectionCard(c, true); }).join('') + '</div>' +
-        '<div class="index-col">' + left.map(function (c) { return sectionCard(c, false); }).join('') + '</div>' +
-      '</div>' +
-      '<div class="round-row">' + rounds.map(roundCard).join('') + '</div>' +
+      '<div class="cat-grid">' + main.map(gridCard).join('') + '</div>' +
+      '<div class="cats-last">' + closing.map(roundCard).join('') + '</div>' +
       '</section>';
   }
 

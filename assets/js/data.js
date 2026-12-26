@@ -12,7 +12,7 @@
    ============================================================ */
 /* رقم البناء — بيتربط بكل ملفات الموقع عشان المتصفح مايفضلش يقرا نسخة قديمة من الكاش.
    زوّده مع كل بناء جديد (نفس الرقم اللي في index.html ?v=). */
-const BUILD_VERSION = '5.4';
+const BUILD_VERSION = '5.5';
 
 const PRICING = {
   /* ---- فرع الفراخ ---- */
@@ -233,8 +233,14 @@ const SALAD_ADD = {
 /* ترتيب الأقسام في صفحة الفهرس: ٧ أقسام يمين و٧ شمال،
    من اليمين للشمال في الصف الأول: اللحوم ← العصائر، وهكذا.
    عدّل الترتيب من السطر ده بس. */
+/* ترتيب الأقسام بالأهمية (زي ما نادر حدده، ٣ في كل صف):
+   صف ١: اللحوم · الجبن · البطاطس والفول
+   صف ٢: البيتزا · مخبوزات · منتجات ألبان
+   صف ٣: فواكه · سلطات وصوصات · خبز وأطباق
+   صف ٤: حلويات من ماركت · العصائر · المياه
+   صف ٥: سندوتشات جاهزة · لانش بوكس جاهز */
 const SECTION_ORDER = ['meat', 'cheese', 'sides', 'pizza', 'bakery', 'dairy', 'fruits',
-                       'juices', 'salads', 'sweets', 'water', 'bread', 'ready', 'readybox'];
+                       'salads', 'bread', 'sweets', 'juices', 'water', 'ready', 'readybox'];
 
 /* عدد الأقسام المهمة اللي تاخد العمود اليمين (٤ صفوف)، والباقي بيكمّل
    في العمود الشمال كصفوف تالية. غيّر الرقم ده لو عايز ٧/٧ أو أي تقسيم. */
@@ -326,6 +332,7 @@ const CATEGORIES = [
   },
   {
     id: 'bread',
+    short: 'خبز وأطباق', shortEn: 'Bread & plates',
     name: 'الخبز والأطباق', en: 'Bread and plates',
     tagline: 'فينو، كيذر، بلدي، سوري، توست والأطباق',
     taglineEn: 'Fino, kaiser, baladi, Syrian, toast and plates',
@@ -358,6 +365,7 @@ const CATEGORIES = [
   },
   {
     id: 'sides',
+    short: 'البطاطس والفول', shortEn: 'Potato & beans',
     name: 'البطاطس والفول', en: 'Potato and beans',
     tagline: 'فول، طعمية، بطاطس وبيض',
     taglineEn: 'Fava beans, falafel, potato and eggs',
@@ -381,6 +389,7 @@ const CATEGORIES = [
   },
   {
     id: 'bakery',
+    short: 'مخبوزات', shortEn: 'Bakery',
     name: 'مخبوزات الفرن', en: 'Bakery',
     tagline: 'كرواسون، باتيه، كيك، بقسماط',
     taglineEn: 'Croissant, puff pastry, cake, biscotti',
@@ -429,6 +438,7 @@ const CATEGORIES = [
   },
   {
     id: 'fruits',
+    short: 'فواكه', shortEn: 'Fruit',
     name: 'الفواكه', en: 'Fruit',
     tagline: 'فاكهة طازة',
     taglineEn: 'Fresh fruit',
@@ -483,6 +493,7 @@ const CATEGORIES = [
   },
   {
     id: 'dairy',
+    short: 'منتجات ألبان', shortEn: 'Dairy',
     name: 'منتجات الألبان', en: 'Dairy',
     tagline: 'زبادي، أرز باللبن، أم علي',
     taglineEn: 'Yogurt, rice pudding, om ali',
@@ -500,6 +511,7 @@ const CATEGORIES = [
   },
   {
     id: 'salads',
+    short: 'سلطات وصوصات', shortEn: 'Salads & sauces',
     name: 'السلطات والصوصات', en: 'Salads and sauces',
     tagline: 'خيار، جزر، سلطة، طحينة، كاتشب، كول سلو',
     taglineEn: 'Cucumber, carrot, salad, tahini, ketchup, coleslaw',
@@ -521,6 +533,7 @@ const CATEGORIES = [
   },
   {
     id: 'sweets',
+    short: 'حلويات من ماركت', shortEn: 'Sweets',
     name: 'الحلويات من السوبر ماركت', en: 'Supermarket sweets',
     tagline: 'شيبس، شوكولاته، بسكويت، مصاصة',
     taglineEn: 'Chips, chocolate, biscuits, lollipop',
@@ -563,6 +576,7 @@ const CATEGORIES = [
   },
   {
     id: 'ready',
+    short: 'سندوتشات جاهزة', shortEn: 'Ready sandwiches',
     name: 'السندوتشات الجاهزة', en: 'Ready sandwiches',
     tagline: 'كل السندوتشات بالسلطه — حجم سندوتش موحد',
     taglineEn: 'All sandwiches come with salad — one standard size',
@@ -589,6 +603,7 @@ const CATEGORIES = [
   },
   {
     id: 'readybox',
+    short: 'لانش بوكس جاهز', shortEn: 'Ready lunch boxes',
     name: 'أصناف اللانش بوكس الجاهز', en: 'Ready lunch box sets',
     tagline: 'علب جاهزة تختارها وتعدّل فيها',
     taglineEn: 'Ready boxes you can pick and then edit',
