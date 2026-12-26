@@ -751,7 +751,8 @@ section{ padding:30px 16px; }
 .box-cta-row{ display:flex; gap:8px; }
 .box-cta .btn{
   min-width:0; padding:12px 10px; font-size:13.5px;
-  white-space:nowrap; line-height:1.2;
+  white-space:normal; text-align:center; line-height:1.25;
+  overflow-wrap:break-word;
 }
 .box-cta-row .btn{ flex:1 1 0; }
 .box-cta .box-cta-repeat{ width:100%; margin-top:6px; padding:9px 10px; font-size:12.5px; }

@@ -53,7 +53,7 @@ const LUNCHBOX_CONFIG = {
       itemsCount: function (n) { return n + ' صنف'; },
       priceFrom: function (p) { return 'من ' + p + ' ج.م'; },
       back: 'كل الأقسام',
-      backBranches: 'كل الفروع',
+      backBranches: 'كل الأصناف',
       branchSub: 'اختار الفرع تشوف أصنافه',
       branchCount: function (n) { return n + ' صنف'; },
       hintSandwich: 'دوس على الصنف تختار العيش أو الطبق والسلطة — والسعر بيتحسب قدامك. الأسعار للقطعة الواحدة.',
@@ -219,7 +219,7 @@ const LUNCHBOX_CONFIG = {
       itemsCount: function (n) { return n + (n === 1 ? ' item' : ' items'); },
       priceFrom: function (p) { return 'from ' + p + ' EGP'; },
       back: 'All sections',
-      backBranches: 'All branches',
+      backBranches: 'All items',
       branchSub: 'Pick a branch to see its items',
       branchCount: function (n) { return n + (n === 1 ? ' item' : ' items'); },
       hintSandwich: 'Tap an item to choose its bread or plate and its salad — the price updates as you pick. Prices are per piece.',
@@ -502,9 +502,46 @@ const LUNCHBOX_CONFIG = {
   }
   function waUrl(text) { return 'https://wa.me/' + LUNCHBOX_CONFIG.whatsapp + '?text=' + encodeURIComponent(text); }
   function methodLabelFor(m) { return m === 'school' ? T().mSchool : m === 'home' ? T().mHome : T().mWork; }
+  /* الترتيب: الأولى، التانية… العاشرة، الحادية عشرة… العشرين، الحادية والعشرين… المائة */
+  var ORD_AR_UNIT = ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة'];
+  var ORD_AR_TEEN = ['الحادية', 'التانية', 'التالتة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة'];
+  var ORD_AR_TENS = ['العشرين', 'التلاتين', 'الأربعين', 'الخمسين', 'الستين', 'السبعين', 'التمانين', 'التسعين'];
+  var ORD_AR_HUND = ['المائة', 'الميتين', 'التلاتمية', 'الأربعمية', 'الخمسمية', 'الستمية', 'السبعمية', 'التمانمية', 'التسعمية'];
+  var ORD_EN_1_19 = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+                     'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+  var ORD_EN_TENS = ['Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+  function arOrdinal(n) {
+    if (!(n > 0)) return String(n);
+    if (n < 10) return ORD_AR_UNIT[n - 1];
+    if (n === 10) return 'العاشرة';
+    if (n < 20) return ORD_AR_TEEN[n - 11] + ' عشرة';
+    if (n < 100) {
+      var t = Math.floor(n / 10), u = n % 10;
+      return u ? ORD_AR_TEEN[u - 1] + ' و' + ORD_AR_TENS[t - 2] : ORD_AR_TENS[t - 2];
+    }
+    var h = Math.floor(n / 100), r = n % 100;
+    if (h > 9) return String(n);
+    return r ? arOrdinal(r) + ' و' + ORD_AR_HUND[h - 1] : ORD_AR_HUND[h - 1];
+  }
+
+  function enOrdinal(n) {
+    if (!(n > 0)) return String(n);
+    if (n < 20) return ORD_EN_1_19[n - 1];
+    if (n < 100) {
+      var t = Math.floor(n / 10), u = n % 10;
+      return u ? ORD_EN_TENS[t - 2] + '-' + ORD_EN_1_19[u - 1] : ORD_EN_TENS[t - 2];
+    }
+    var h = Math.floor(n / 100), r = n % 100;
+    if (h > 9) return String(n);
+    var hw = ORD_EN_1_19[h - 1] + ' Hundred';
+    return r ? hw + ' ' + enOrdinal(r) : hw;
+  }
+
+  function ordinalOf(n) { return lang === 'en' ? enOrdinal(n) : arOrdinal(n); }
+
   function boxName(i) {
-    var o = T().ords[i];
-    return T().boxWord + ' ' + (o || (i + 1));
+    return T().boxWord + ' ' + ordinalOf(i + 1);
   }
   function arrow() { return lang === 'ar' ? '›' : '‹'; }
   function backLink(href, label) { return '<a class="back" href="' + href + '">' + arrow() + ' ' + label + '</a>'; }
@@ -759,6 +796,8 @@ const LUNCHBOX_CONFIG = {
     var s = T(), b = activeBox(), idx = order.active;
     if (!allItems()) return '';
     var prevHas = idx > 0 && order.boxes[idx - 1] && order.boxes[idx - 1].items.length;
+    /* التكرار بيظهر بس بعد ما تخلص علبة والعلبة الجديدة لسه فاضية */
+    var showRepeat = !b.items.length && prevHas;
     return '<div class="box-cta">' +
       '<div class="box-cta-row">' +
       (b.items.length
@@ -767,9 +806,9 @@ const LUNCHBOX_CONFIG = {
         : '<button type="button" class="btn btn-red" data-finishorder="1">' + s.finishOrder + '</button>' +
           '<a class="btn btn-ghost" href="#/menu">' + s.addNewBox + '</a>') +
       '</div>' +
-      (idx > 0
-        ? '<button type="button" class="btn btn-ghost box-cta-repeat" data-repeatprev="' + (idx - 1) + '"' +
-          (prevHas ? '' : ' disabled') + '>' + s.repeatPrevOf(boxName(idx - 1)) + '</button>'
+      (showRepeat
+        ? '<button type="button" class="btn btn-ghost box-cta-repeat" data-repeatprev="' + (idx - 1) + '">' +
+          s.repeatPrevOf(boxName(idx - 1)) + '</button>'
         : '') +
       '</div>';
   }
