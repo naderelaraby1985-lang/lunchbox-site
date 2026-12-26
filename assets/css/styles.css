@@ -818,3 +818,26 @@ section{ padding:30px 16px; }
 .sent-lines b{ text-align:end; }
 .sent-card .sentbar{ margin:0 0 14px; text-align:start; }
 .sent-card .btn{ width:100%; }
+
+/* ---------- v4.9: شاشة الاستئناف + تعديل أوردر مرسل + أدوات الرئيسية ---------- */
+.home-tools{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+.welcome-card{ display:grid; gap:10px; margin-top:6px; }
+.welcome-info{
+  background:#fff; border:1.5px dashed var(--line); border-radius:16px;
+  padding:12px 14px; text-align:center;
+}
+.welcome-info b{ display:block; font-size:16px; color:var(--navy); }
+.welcome-info small{ color:var(--muted); font-size:12px; }
+.wbtn{
+  display:flex; align-items:center; gap:12px; text-decoration:none; color:var(--navy);
+  background:#fff; border:1.5px solid var(--line); border-radius:16px;
+  padding:16px 16px; font-size:15px; font-weight:800;
+}
+.wbtn.primary{ background:var(--red); border-color:var(--red); color:#fff; box-shadow:0 10px 22px rgba(235,32,35,.24); }
+.wb-ico{ font-size:16px; }
+.edit-sent{ margin-top:10px; text-align:center; }
+.tool-edit-sent{ font-size:13px; padding:8px 14px; }
+.edit-note{
+  margin:8px auto 0; max-width:34ch; font-size:12px; font-weight:700; color:#7A4E00;
+  background:#FFF6E4; border:1px dashed #E7C9A6; border-radius:12px; padding:8px 10px;
+}

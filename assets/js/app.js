@@ -117,6 +117,16 @@ const LUNCHBOX_CONFIG = {
       qtyTimes: function (n) { return '× ' + n; },
       orderBtn: 'ابعت الطلب على واتساب',
       resendBtn: 'ابعت التعديلات تاني',
+      editSent: 'تعديل على أوردر تم إرساله',
+      editWindowNote: 'التعديلات بتتقبل لحد ساعتين قبل التسليم على الأقل.',
+      welcomeTitle: 'ابدأ من جديد',
+      welcomeSub: 'فيه أوردر لسه بتجهزه — تحب تكمل ولا تبدأ غيره؟',
+      welcomeHistory: 'الطلبات السابقة',
+      welcomeResume: 'تكملة اختيار الأصناف',
+      welcomeUseOld: 'استخدام أوردر سابق والتعديل عليه',
+      pickTitle: 'اختار أوردر سابق',
+      pickSub: 'هيتحمّل في الطلب اللي بتجهزه وتقدر تعدّل عليه.',
+      pickUse: 'استخدم الطلب',
       backBoxes: 'ارجع للعلب',
       invEdit: 'تعديل العلبة',
       invRemove: 'الغاء العلبة',
@@ -290,6 +300,16 @@ const LUNCHBOX_CONFIG = {
       qtyTimes: function (n) { return '× ' + n; },
       orderBtn: 'Send the order on WhatsApp',
       resendBtn: 'Send the updates again',
+      editSent: 'Edit a sent order',
+      editWindowNote: 'Edits are accepted up to at least 2 hours before delivery.',
+      welcomeTitle: 'Start again',
+      welcomeSub: 'You have an order in progress — continue it or start another?',
+      welcomeHistory: 'Previous orders',
+      welcomeResume: 'Keep picking items',
+      welcomeUseOld: 'Use a previous order and edit it',
+      pickTitle: 'Pick a previous order',
+      pickSub: 'It loads into the order you are building so you can edit it.',
+      pickUse: 'Use this order',
       backBoxes: 'Back to the boxes',
       invEdit: 'Edit box',
       invRemove: 'Remove box',
@@ -595,6 +615,10 @@ const LUNCHBOX_CONFIG = {
         (n ? '<a class="btn btn-ghost" href="#/order">' + s.ctaOrder + ' · ' + money(grandTotal()) + '</a>' : '') +
       '</div>' +
       '<ul class="badges">' + s.badges.map(function (b) { return '<li>' + b + '</li>'; }).join('') + '</ul>' +
+      '<div class="home-tools">' +
+        '<a class="reset-pill hist-pill" href="#/history">' + s.historyShort + '</a>' +
+        '<button type="button" class="reset-pill" data-restart="1">↺ ' + s.restart + '</button>' +
+      '</div>' +
       '</section>';
   }
 
@@ -927,6 +951,26 @@ const LUNCHBOX_CONFIG = {
     return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ' — ' + hh + ':' + mm;
   }
 
+  function lastRoute() {
+    try { return localStorage.getItem(LAST_ROUTE_KEY) || '#/box'; } catch (e) { return '#/box'; }
+  }
+
+  function welcomeView() {
+    var s = T();
+    return '<section class="view">' +
+      '<h1 class="view-title">' + s.welcomeTitle + '</h1>' +
+      '<p class="view-sub">' + s.welcomeSub + '</p>' +
+      '<div class="welcome-card">' +
+        '<div class="welcome-info"><b>' + s.grandTotal + ' · ' + money(grandTotal()) + '</b>' +
+          '<small>' + allItems() + ' صنف · ' + order.boxes.filter(function (b) { return b.items.length; }).length + ' علبة</small></div>' +
+        '<a class="wbtn" href="#/history"><span class="wb-ico">🕘</span><b>' + s.welcomeHistory + '</b></a>' +
+        '<a class="wbtn primary" href="' + lastRoute() + '"><span class="wb-ico">▶</span><b>' + s.welcomeResume + '</b></a>' +
+        '<a class="wbtn" href="#/pick"><span class="wb-ico">⧉</span><b>' + s.welcomeUseOld + '</b></a>' +
+      '</div></section>';
+  }
+
+  var pickMode = false;
+
   function historyView() {
     var s = T();
     var h = loadHistory();
@@ -964,7 +1008,8 @@ const LUNCHBOX_CONFIG = {
           ((o.payment && o.payment.method === 'wallet') ? s.payWallet : s.payCash) + ' · ' + kcalText(o.kcal) + '</div>' +
         '<div class="hist-boxes">' + boxes + '</div>' +
         '<div class="hist-actions">' +
-          '<button type="button" class="tool primary" data-histrepeat="' + o.id + '">↺ ' + s.repeat + '</button>' +
+          '<button type="button" class="tool primary" data-histrepeat="' + o.id + '">' +
+            (pickMode ? '⧉ ' + s.pickUse : '↺ ' + s.repeat) + '</button>' +
           '<button type="button" class="tool danger" data-histdel="' + o.id + '">' + s.delOrder + '</button>' +
         '</div></div>';
     }).join('');
@@ -1090,9 +1135,14 @@ const LUNCHBOX_CONFIG = {
         '<div class="totline"><span>' + s.feeLabel + '</span><b>' + (feeNow ? money(feeNow) : s.free) + '</b></div>' +
         '<div class="totline big"><span>' + s.grandTotal + '</span><b>' + money(grandTotal()) + '</b></div>' +
         '<div class="totline"><span>' + s.kcalAll + '</span><b>' + kcalText(allKcal()) + '</b></div>' +
-        '<button type="button" class="btn btn-wa btn-block" id="orderBtn">' + btnLabel + '</button>' +
+        (order.sent
+          ? '<div class="edit-sent">' +
+              '<button type="button" class="tool tool-edit-sent" id="orderBtn">✎ ' + s.editSent + '</button>' +
+              '<p class="edit-note">⏱ ' + s.editWindowNote + '</p>' +
+            '</div>'
+          : '<button type="button" class="btn btn-wa btn-block" id="orderBtn">' + btnLabel + '</button>') +
         '<button type="button" class="tool tool-add" data-addbox="1">+ ' + s.addBox + '</button>' +
-        '<div class="foot-links">' + histLink() + '<button type="button" class="danger" data-restart="1">' + s.restart + '</button></div>' +
+        '<div class="foot-links">' + histLink() + '</div>' +
       '</div></section>';
   }
 
@@ -1308,6 +1358,8 @@ const LUNCHBOX_CONFIG = {
     if (p[0] === 'order') return 'order';
     if (p[0] === 'history') return 'history';
     if (p[0] === 'menu') return 'menu';
+    if (p[0] === 'welcome') return 'welcome';
+    if (p[0] === 'pick') return 'pick';
     return 'home';
   }
 
@@ -1367,15 +1419,22 @@ const LUNCHBOX_CONFIG = {
     else if (p[0] === 'box') app.innerHTML = boxView();
     else if (p[0] === 'order') app.innerHTML = invoiceView();
     else if (p[0] === 'history') app.innerHTML = historyView();
+    else if (p[0] === 'welcome') app.innerHTML = welcomeView();
+    else if (p[0] === 'pick') { pickMode = true; app.innerHTML = historyView(); pickMode = false; }
     else app.innerHTML = homeView();
   }
 
+  var LAST_ROUTE_KEY = 'lunchbox_last_route_v4';
   function route(force) {
     var base = baseHash();
     if (force || base !== renderedBase) {
       renderRoute();
       renderedBase = base;
       window.scrollTo(0, 0);
+    }
+    var rnNow = routeName();
+    if (rnNow !== 'welcome' && rnNow !== 'pick') {
+      try { localStorage.setItem(LAST_ROUTE_KEY, base); } catch (e) {}
     }
     var iid = itemFromHash();
     if (iid) openSheet(iid); else closeSheet();
@@ -1678,5 +1737,9 @@ const LUNCHBOX_CONFIG = {
 
   window.addEventListener('hashchange', function () { route(false); });
   applyDir();
+  /* لو فيه أوردر لسه بتجهزه، أول حاجة بتظهر هي شاشة «ابدأ من جديد» */
+  if (allItems()) {
+    try { history.replaceState(null, '', '#/welcome'); } catch (e) { location.hash = '#/welcome'; }
+  }
   route(true);
 })();
