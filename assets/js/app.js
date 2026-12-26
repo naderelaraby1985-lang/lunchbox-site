@@ -1,7 +1,9 @@
 /* ============================================================
-   لانش بوكس — منطق الموقع
-   الرئيسية ← «ابدأ اختيار الأصناف» ← فهرس الأقسام ← القسم ←
-   اختيار العيش/الطبق + السلطة ← العلب (علبة أو أكتر) ← الفاتورة ← واتساب
+   لانش بوكس — منطق الموقع (v3)
+   الرئيسية ← فهرس ١٤ قسم (٧ يمين / ٧ شمال) ← القسم ← الفروع
+   (اللحوم: فراخ / لحوم حمراء / أسماك — العصائر: فريش / معلبة)
+   ← الأصناف ← اختيار العيش أو الطبق والسلطة ← العلب ← الفاتورة ← واتساب
+   كل خطوة ليها رابط في الهيستوري، فزرار الرجوع في الموبايل بيرجع خطوة.
    عربي (افتراضي، RTL) / English (LTR)
    ============================================================ */
 
@@ -34,10 +36,10 @@ const LUNCHBOX_CONFIG = {
       badges: ['مكوّنات طازة كل يوم', 'تغليف آمن للطعام', 'توصيل للمدارس'],
       howTitle: 'بيشتغل إزاي؟',
       how: [
-        { t: 'ابدأ اختيار الأصناف', d: 'دوس الزرار وتظهرلك كل الأقسام: لحوم، جبن، خبز، بطاطس وفول، مخبوزات، بيتزا، فواكه، عصائر، ألبان، سلطات، حلويات، مياه، سندوتشات جاهزة وعلب جاهزة.' },
-        { t: 'اختار العيش والسلطة', d: 'في اللحوم والجبن والبطاطس بتختار العيش أو الطبق وسعره بيتحسب معاه، وتختار السلطة من قسم السلطات.' },
+        { t: 'ابدأ اختيار الأصناف', d: 'دوس الزرار وتظهرلك الـ١٤ قسم. اللحوم والعصائر ليهم فروع: اللحوم (فراخ، لحوم حمراء، أسماك) والعصائر (فريش، معلبة).' },
+        { t: 'اختار العيش والسلطة', d: 'في اللحوم والجبن والبطاطس بتختار العيش أو الطبق، وكل خبز ليه حجمه وسعره: الفينو الفرنساوي بياخد كمية أكبر من الرغيف العادي، والسلطة بتتسعّر مع السندوتش.' },
         { t: 'علبة أو أكتر', d: 'تقدر تعمل علب كتير في نفس الطلب، وتكرر نفس العلبة لعدد، وتنسخ محتوى علبة لعلبة جديدة وتعدّل فيها.' },
-        { t: 'راجع وابعت', d: 'الفاتورة بتجمع كل علبة بمكوناتها وسعرها وسعراتها، وتختار التوصيل والوقت، وبزرار واحد تبعت الطلب على واتساب.' }
+        { t: 'راجع وابعت', d: 'الفاتورة بتجمع كل علبة بمكوناتها وسعرها وسعراتها، وتقدر تلغي أي علبة منها، وتختار التوصيل والوقت، وبزرار واحد تبعت الطلب على واتساب.' }
       ],
       areaTitle: 'نطاق العمل',
       areaText: DELIVERY.areaAr,
@@ -47,21 +49,38 @@ const LUNCHBOX_CONFIG = {
       hours: 'الطلبات يوميًا من 6 صباحًا لـ 11 مساءً.',
       menuTitle: 'أقسام المنيو',
       menuSub: 'ادخل القسم تشوف أصنافه وصورها وأسعارها',
-      itemsCount: function (n) { return n + (n === 1 ? ' صنف' : ' صنف'); },
+      itemsCount: function (n) { return n + ' صنف'; },
       priceFrom: function (p) { return 'من ' + p + ' ج.م'; },
       back: 'كل الأقسام',
+      backBranches: 'كل الفروع',
+      branchSub: 'اختار الفرع تشوف أصنافه',
+      branchCount: function (n) { return n + ' صنف'; },
       hintSandwich: 'دوس على الصنف تختار العيش أو الطبق والسلطة — والسعر بيتحسب قدامك. الأسعار للقطعة الواحدة.',
       hintPlain: 'دوس على الصنف يتحط في العلبة. الأسعار للقطعة الواحدة.',
+      hintDirect: 'السمبوسة والحواوشي بيتضافوا للعلبة على طول — من غير عيش ولا طبق.',
+      hintPlates: 'كل طبق معاه ملعقة.',
+      hintReadyBread: 'كل ساندوتش مكتوب جنبه العيش اللي اتعمل بيه.',
       readyHint: 'اختار علبة جاهزة تتفتح كعلبة جديدة تقدر تعدّل فيها.',
       openReady: 'افتح العلبة',
       sheetBread: 'العيش',
       sheetPlate: 'أطباق',
-      sheetSalad: 'السلطة (من قسم السلطات)',
+      sheetSalad: 'السلطة (من قسم السلطات والصوصات)',
       noSalad: 'بدون سلطة',
       noWrap: 'بدون عيش — الكمية لوحدها',
       add: 'أضف للعلبة',
       needPick: 'اختار العيش أو الطبق الأول',
       kcalUnit: 'سعرة',
+      spoon: 'ملعقة',
+      spoonShort: '+ ملعقة',
+      portionWord: 'كمية',
+      onBread: 'على',
+      breakdown: 'تفصيل السعر',
+      priceItem: 'الصنف',
+      priceBread: 'العيش',
+      pricePlate: 'الطبق',
+      priceSalad: 'السلطة',
+      lineTotal: 'الإجمالي',
+      saladPriceNote: 'السلطة على السندوتش بسعر بسيط.',
       boxTitle: 'علبك',
       boxSub: 'كل علبة ليها أصنافها وسعرها — تقدر تعمل كذا علبة في نفس الطلب.',
       boxTab: 'علبة',
@@ -72,7 +91,7 @@ const LUNCHBOX_CONFIG = {
       pasted: 'اتعملت علبة جديدة بمحتوى العلبة المنسوخة',
       sameQty: 'عدد العلب المتطابقة',
       boxEmpty: 'العلبة دي لسه فاضية — اختار أصناف من الأقسام.',
-      boxItems: function (n) { return n + (n === 1 ? ' صنف' : ' صنف'); },
+      boxItems: function (n) { return n + ' صنف'; },
       boxTotal: 'إجمالي العلبة',
       boxKcal: 'سعرات العلبة',
       clearBox: 'امسح العلبة',
@@ -81,6 +100,7 @@ const LUNCHBOX_CONFIG = {
       emptyAll: 'لسه مفيش أصناف في أي علبة.',
       emptyCta: 'ابدأ اختيار الأصناف',
       invoiceTitle: 'الفاتورة',
+      invoiceSub: 'دي آخر نسخة من طلبك — أي تعديل بيتحدّث هنا على طول.',
       deliveryTitle: 'التوصيل',
       mSchool: 'باب المدرسة',
       mHome: 'المنزل',
@@ -95,9 +115,18 @@ const LUNCHBOX_CONFIG = {
       kcalAll: 'إجمالي السعرات',
       qtyTimes: function (n) { return '× ' + n; },
       orderBtn: 'ابعت الطلب على واتساب',
+      resendBtn: 'ابعت التعديلات تاني',
       backBoxes: 'ارجع للعلب',
+      invEdit: 'تعديل العلبة',
+      invRemove: 'الغاء العلبة',
+      invEmpty: 'مفيش أي علبة في الفاتورة — أضف علبة أو ابدأ اختيار الأصناف.',
+      addBoxFromInv: 'أضف علبة جديدة',
+      sentNote: 'اتبعت على واتساب — دي آخر نسخة من الفاتورة.',
+      sentChanged: 'الفاتورة اتعدلت بعد الإرسال — ابعتها تاني عشان اللي عندك يبقى آخر نسخة.',
+      sentAt: function (t) { return 'وقت الإرسال ' + t; },
       added: function (s) { return s + ' اتضاف للعلبة'; },
       boxAdded: 'اتعملت علبة جديدة',
+      boxRemoved: 'العلبة اتلغت من الفاتورة',
       waHello: 'مرحبًا لانش بوكس 👋',
       waIntro: 'عايز أطلب:',
       waBox: function (n) { return 'العلبة ' + n; },
@@ -107,6 +136,7 @@ const LUNCHBOX_CONFIG = {
       waTotal: 'الإجمالي الكلي',
       waKcal: 'إجمالي السعرات',
       waSalad: 'سلطة',
+      waSpoon: 'معاها ملعقة',
       footer: 'لانش بوكس — LUNCH BOX<br>علبة غداء المدرسة، بطعم البيت.',
       helpMsg: 'مرحبًا لانش بوكس 👋 عايز أستشير في اختيار علبة غداء.'
     },
@@ -120,10 +150,10 @@ const LUNCHBOX_CONFIG = {
       badges: ['Fresh ingredients daily', 'Food-safe packaging', 'School delivery'],
       howTitle: 'How it works',
       how: [
-        { t: 'Start picking', d: 'Tap the button and every section appears: meat, cheese, bread, potato and beans, bakery, pizza, fruit, juices, dairy, salads, sweets, water, ready sandwiches and ready boxes.' },
-        { t: 'Choose bread and salad', d: 'In meat, cheese and potato sections you pick the bread or the plate and its price is added, then you pick the salad from the salads section.' },
+        { t: 'Start picking', d: 'Tap the button and all 14 sections appear. Meat and juices have branches: meat (chicken, red meat, fish) and juices (fresh, canned).' },
+        { t: 'Choose bread and salad', d: 'In meat, cheese and potato sections you pick the bread or the plate. Every bread has its own size and price: the French fino takes a bigger portion than a normal roll, and salads are priced on the sandwich too.' },
         { t: 'One box or more', d: 'Build as many boxes as you need, repeat an identical box by quantity, and copy a box into a new one to edit.' },
-        { t: 'Review and send', d: 'The invoice totals every box with its contents, price and calories; you pick delivery and time, then send the order on WhatsApp in one tap.' }
+        { t: 'Review and send', d: 'The invoice totals every box with its contents, price and calories, you can remove any box from it, you pick delivery and time, then send the order on WhatsApp in one tap.' }
       ],
       areaTitle: 'Service area',
       areaText: DELIVERY.areaEn,
@@ -136,18 +166,35 @@ const LUNCHBOX_CONFIG = {
       itemsCount: function (n) { return n + (n === 1 ? ' item' : ' items'); },
       priceFrom: function (p) { return 'from ' + p + ' EGP'; },
       back: 'All sections',
+      backBranches: 'All branches',
+      branchSub: 'Pick a branch to see its items',
+      branchCount: function (n) { return n + (n === 1 ? ' item' : ' items'); },
       hintSandwich: 'Tap an item to choose its bread or plate and its salad — the price updates as you pick. Prices are per piece.',
       hintPlain: 'Tap an item to add it to the box. Prices are per piece.',
+      hintDirect: 'Sambousa and hawawshi go straight into the box — no bread and no plate.',
+      hintPlates: 'Every plate comes with a spoon.',
+      hintReadyBread: 'Every sandwich shows the bread it is made with.',
       readyHint: 'Pick a ready box and it opens as a new box you can edit.',
       openReady: 'Open this box',
       sheetBread: 'Bread',
       sheetPlate: 'Plates',
-      sheetSalad: 'Salad (from the salads section)',
+      sheetSalad: 'Salad (from salads and sauces)',
       noSalad: 'No salad',
       noWrap: 'No bread — portion only',
       add: 'Add to box',
       needPick: 'Choose bread or a plate first',
       kcalUnit: 'kcal',
+      spoon: 'spoon',
+      spoonShort: '+ spoon',
+      portionWord: 'portion',
+      onBread: 'on',
+      breakdown: 'Price breakdown',
+      priceItem: 'Item',
+      priceBread: 'Bread',
+      pricePlate: 'Plate',
+      priceSalad: 'Salad',
+      lineTotal: 'Total',
+      saladPriceNote: 'Salad on a sandwich is priced lightly.',
       boxTitle: 'Your boxes',
       boxSub: 'Every box has its own items and price — you can build several boxes in one order.',
       boxTab: 'Box',
@@ -167,6 +214,7 @@ const LUNCHBOX_CONFIG = {
       emptyAll: 'No items in any box yet.',
       emptyCta: 'Start picking items',
       invoiceTitle: 'Invoice',
+      invoiceSub: 'This is the latest version of your order — any edit shows here straight away.',
       deliveryTitle: 'Delivery',
       mSchool: 'School door',
       mHome: 'Home',
@@ -181,9 +229,18 @@ const LUNCHBOX_CONFIG = {
       kcalAll: 'Total calories',
       qtyTimes: function (n) { return '× ' + n; },
       orderBtn: 'Send the order on WhatsApp',
+      resendBtn: 'Send the updates again',
       backBoxes: 'Back to the boxes',
+      invEdit: 'Edit box',
+      invRemove: 'Remove box',
+      invEmpty: 'There is no box on the invoice — add one or start picking items.',
+      addBoxFromInv: 'Add a new box',
+      sentNote: 'Sent on WhatsApp — this is the latest version of the invoice.',
+      sentChanged: 'The invoice changed after sending — send it again so the copy you have is the latest.',
+      sentAt: function (t) { return 'Sent at ' + t; },
       added: function (s) { return s + ' added to the box'; },
       boxAdded: 'A new box was added',
+      boxRemoved: 'The box was removed from the invoice',
       waHello: 'Hello LUNCH BOX 👋',
       waIntro: 'I would like to order:',
       waBox: function (n) { return 'Box ' + n; },
@@ -193,6 +250,7 @@ const LUNCHBOX_CONFIG = {
       waTotal: 'Grand total',
       waKcal: 'Total calories',
       waSalad: 'salad',
+      waSpoon: 'with a spoon',
       footer: 'LUNCH BOX<br>School lunch, made at home.',
       helpMsg: 'Hello LUNCH BOX 👋 I would like some help choosing a lunch box.'
     }
@@ -204,52 +262,95 @@ const LUNCHBOX_CONFIG = {
 
   function T() { return I18N[lang]; }
   function nm(o) { return lang === 'en' ? (o.en || o.name) : o.name; }
-  function money(n) { return lang === 'en' ? n + ' EGP' : n + ' ج.م'; }
-  function kcalText(n) { return n + ' ' + T().kcalUnit; }
+  function gn(g) { return lang === 'en' ? (g.en || g.name) : g.name; }
+  function round05(n) { return Math.round(n * 2) / 2; }
+  function moneyNum(n) { var v = round05(n); return (v % 1 === 0) ? String(v) : v.toFixed(1); }
+  function money(n) { return lang === 'en' ? moneyNum(n) + ' EGP' : moneyNum(n) + ' ج.م'; }
+  function kcalText(n) { return Math.round(n) + ' ' + T().kcalUnit; }
 
   /* ---------------- فهارس الأصناف ---------------- */
   var ITEMS = {}, CATBY = {}, READYBY = {};
+
   CATEGORIES.forEach(function (c) {
     CATBY[c.id] = c;
-    c.groups.forEach(function (g) {
+    c.groups.forEach(function (g, gi) {
       g.items.forEach(function (it) {
         ITEMS[it.id] = {
           id: it.id, name: it.name, en: it.en,
           cat: c.id, catName: c.name, catNameEn: c.en,
-          sandwichable: !!c.sandwichable
+          gi: gi,
+          sandwichable: !!c.sandwichable && !it.noBread,
+          direct: !!it.noBread,
+          bread: it.bread || '',
+          isPlate: it.id.indexOf('plate-') === 0
         };
       });
     });
   });
   READY_BOXES.forEach(function (b) { READYBY[b.id] = b; });
 
+  function catItems(c) { var a = []; c.groups.forEach(function (g) { a = a.concat(g.items); }); return a; }
   function priceOf(id) { var p = PRICING[id]; return p ? p.price : 0; }
   function kcalOf(id) { var p = PRICING[id]; return p ? p.kcal : 0; }
   function wrapId(wrap) { return wrap ? wrap.slice(2) : ''; }
-  function entryPrice(e) { return priceOf(e.id) + priceOf(wrapId(e.wrap)); }
-  function entryKcal(e) { return kcalOf(e.id) + kcalOf(wrapId(e.wrap)); }
+  function portionOf(wrap) {
+    if (!wrap) return 1;
+    var m = BREAD_META[wrapId(wrap)];
+    return m ? m.portion : 1;
+  }
+  function saladAddOf(id) { return (id && SALAD_ADD[id]) ? SALAD_ADD[id] : 0; }
+
+  /* سعر الساندوتش = سعر العيش + (سعر الصنف × كمية الصنف اللي بياخدها الرغيف) + السلطة */
+  function entryPrice(e) {
+    var base = priceOf(e.id) * portionOf(e.wrap);
+    var wrap = e.wrap ? priceOf(wrapId(e.wrap)) : 0;
+    var sal = e.salad ? saladAddOf(e.salad) : 0;
+    return round05(base + wrap + sal);
+  }
+  function entryKcal(e) {
+    var base = kcalOf(e.id) * portionOf(e.wrap);
+    var wrap = e.wrap ? kcalOf(wrapId(e.wrap)) : 0;
+    var sal = e.salad ? kcalOf(e.salad) : 0;
+    return Math.round(base + wrap + sal);
+  }
   function wrapLabel(wrap) {
     if (!wrap) return '';
-    var it = ITEMS[wrapId(wrap)];
-    var pre = wrap.charAt(0) === 'p' ? '' : (lang === 'ar' ? 'عيش ' : '');
-    return pre + (it ? nm(it) : wrapId(wrap));
+    var wid = wrapId(wrap), it = ITEMS[wid];
+    var isPlate = wrap.charAt(0) === 'p';
+    var name = it ? nm(it) : wid;
+    if (!isPlate && lang === 'ar' && name.indexOf('عيش') !== 0) name = 'عيش ' + name;
+    var p = portionOf(wrap);
+    if (p !== 1) name += ' ×' + p;
+    return name;
   }
   function saladLabel(id) {
     if (!id) return '';
     var it = ITEMS[id];
-    return (lang === 'ar' ? 'سلطة ' : '') + (it ? nm(it) : id);
+    return T().priceSalad + ': ' + (it ? nm(it) : id) + ' +' + money(saladAddOf(id));
+  }
+  function entryBits(e) {
+    var bits = [];
+    if (e.wrap) {
+      bits.push(wrapLabel(e.wrap));
+      if (e.wrap.charAt(0) === 'p') bits.push(T().spoon);
+    }
+    if (e.salad) bits.push(saladLabel(e.salad));
+    var it = ITEMS[e.id];
+    if (it && it.bread && ITEMS[it.bread]) bits.push(T().onBread + ' ' + nm(ITEMS[it.bread]));
+    return bits;
   }
 
   /* ---------------- الطلب (علب متعددة) ---------------- */
-  var KEY = 'lunchbox_order_v2';
-  var CLIP_KEY = 'lunchbox_clip_v2';
+  var KEY = 'lunchbox_order_v3';
+  var OLD_KEY = 'lunchbox_order_v2';
+  var CLIP_KEY = 'lunchbox_clip_v3';
 
   function uid() { return 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
   function newBox() { return { id: uid(), items: [], qty: 1 }; }
 
   function loadOrder() {
     var o = null;
-    try { o = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    try { o = JSON.parse(localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY) || 'null'); } catch (e) {}
     if (!o || !o.boxes || !o.boxes.length) o = { boxes: [newBox()], active: 0, delivery: { method: 'school', time: '07:30' } };
     o.boxes = o.boxes.filter(function (b) { return b && b.items; }).map(function (b) {
       b.items = (b.items || []).filter(function (e) { return e && ITEMS[e.id] && e.qty > 0; });
@@ -259,6 +360,7 @@ const LUNCHBOX_CONFIG = {
     if (!o.boxes.length) o.boxes = [newBox()];
     o.active = Math.min(Math.max(0, o.active || 0), o.boxes.length - 1);
     o.delivery = o.delivery || { method: 'school', time: '07:30' };
+    if (typeof o.active !== 'number') o.active = 0;
     return o;
   }
   var order = loadOrder();
@@ -266,40 +368,45 @@ const LUNCHBOX_CONFIG = {
 
   function activeBox() { return order.boxes[order.active] || order.boxes[0]; }
   function boxItems(b) { return b.items.reduce(function (n, e) { return n + e.qty; }, 0); }
-  function boxTotal(b) { return b.items.reduce(function (n, e) { return n + entryPrice(e) * e.qty; }, 0); }
+  function boxTotal(b) { return round05(b.items.reduce(function (n, e) { return n + entryPrice(e) * e.qty; }, 0)); }
   function boxKcal(b) { return b.items.reduce(function (n, e) { return n + entryKcal(e) * e.qty; }, 0); }
   function allItems() { return order.boxes.reduce(function (n, b) { return n + boxItems(b); }, 0); }
-  function allTotal() { return order.boxes.reduce(function (n, b) { return n + boxTotal(b); }, 0); }
-  function allKcal() { return order.boxes.reduce(function (n, b) { return n + boxKcal(b); }, 0); }
+  function allTotal() { return round05(order.boxes.reduce(function (n, b) { return n + boxTotal(b) * (b.qty || 1); }, 0)); }
+  function allKcal() { return order.boxes.reduce(function (n, b) { return n + boxKcal(b) * (b.qty || 1); }, 0); }
   function fee() {
     var d = order.delivery;
     if (d.method === 'school' && d.time >= DELIVERY.schoolFreeFrom && d.time <= DELIVERY.schoolFreeTo) return 0;
     return DELIVERY.fee;
   }
-  function grandTotal() { return allTotal() + (allItems() ? fee() : 0); }
+  function grandTotal() { return round05(allTotal() + (allItems() ? fee() : 0)); }
 
   /* ---------------- أدوات ---------------- */
   function img(it, cls) {
-    return '<img class="' + (cls || '') + '" src="images/items/' + it.id + '.jpg" alt="' + nm(it) +
-      '" loading="lazy" onerror="this.onerror=null;this.src=\'images/items/' + it.id + '.svg\'">';
+    return '<img class="' + (cls || '') + '" src="images/items/' + it.id + '.svg" alt="' + nm(it) + '" loading="lazy">';
   }
   function toast(msg) {
     var t = $('#toast');
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(toast._t);
-    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2100);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2300);
   }
   function waUrl(text) { return 'https://wa.me/' + LUNCHBOX_CONFIG.whatsapp + '?text=' + encodeURIComponent(text); }
-  function methodLabel(m) { return m === 'school' ? T().mSchool : m === 'home' ? T().mHome : T().mWork; }
   function methodLabelFor(m) { return m === 'school' ? T().mSchool : m === 'home' ? T().mHome : T().mWork; }
   function boxName(i) { return T().boxTab + ' ' + (i + 1); }
+  function arrow() { return lang === 'ar' ? '›' : '‹'; }
+  function backLink(href, label) { return '<a class="back" href="' + href + '">' + arrow() + ' ' + label + '</a>'; }
+  function clockText(ts) {
+    var d = new Date(ts);
+    var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+    return hh + ':' + mm;
+  }
 
   /* ---------------- الرئيسية ---------------- */
-  function heroBlock(compact) {
+  function heroBlock() {
     var s = T();
     var n = allItems();
-    return '<section class="hero' + (compact ? ' hero-sm' : '') + '">' +
+    return '<section class="hero">' +
       '<div class="hero-logo"><img src="images/logo.png" alt="LUNCH BOX"></div>' +
       '<h1>' + s.heroTitle + '</h1>' +
       '<p class="lead">' + s.heroLead + '</p>' +
@@ -313,7 +420,7 @@ const LUNCHBOX_CONFIG = {
 
   function homeView() {
     var s = T();
-    return heroBlock(false) +
+    return heroBlock() +
       '<section class="how"><h2>' + s.howTitle + '</h2>' +
         '<ol class="steps">' + s.how.map(function (h, i) {
           return '<li><span class="num">' + (i + 1) + '</span><h3>' + h.t + '</h3><p>' + h.d + '</p></li>';
@@ -324,68 +431,111 @@ const LUNCHBOX_CONFIG = {
         '<p class="hours">' + s.hours + '</p></section>';
   }
 
-  /* ---------------- فهرس الأقسام ---------------- */
+  /* ---------------- فهرس الأقسام: ٧ يمين و٧ شمال ---------------- */
   function menuView() {
     var s = T();
     var cards = CATEGORIES.map(function (c) {
+      var thumbs, meta;
       if (c.readyBoxes) {
-        var thumbs = READY_BOXES.slice(0, 3).map(function (rb) { return img(ITEMS[rb.items[0].id], 'thumb'); }).join('');
-        return '<a class="sec-card" href="#/s/' + c.id + '">' +
-          '<div class="sec-thumbs">' + thumbs + '</div>' +
-          '<div class="sec-meta"><b>' + (lang === 'en' ? c.en : c.name) + '</b>' +
-          '<small>' + (lang === 'en' ? c.taglineEn : c.tagline) + '</small></div>' +
-          '<span class="sec-go">' + (lang === 'ar' ? '‹' : '›') + '</span></a>';
+        thumbs = READY_BOXES.slice(0, 3).map(function (rb) { return img(ITEMS[rb.items[0].id], 'thumb'); }).join('');
+        meta = '<small>' + READY_BOXES.length + ' ' + (lang === 'en' ? 'ready boxes' : 'علبة جاهزة') + '</small>';
+      } else {
+        var items = catItems(c);
+        thumbs = items.slice(0, 3).map(function (it) { return img(ITEMS[it.id], 'thumb'); }).join('');
+        if (c.branchNav) {
+          meta = '<small>' + c.groups.map(gn).join(' · ') + '</small>';
+        } else {
+          var min = Math.min.apply(null, items.map(function (it) { return priceOf(it.id); }));
+          meta = '<small>' + s.itemsCount(items.length) + ' · ' + s.priceFrom(moneyNum(min)) + '</small>';
+        }
       }
-      var items = [];
-      c.groups.forEach(function (g) { items = items.concat(g.items); });
-      var min = Math.min.apply(null, items.map(function (it) { return priceOf(it.id); }));
-      var thumbs = items.slice(0, 3).map(function (it) { return img(ITEMS[it.id], 'thumb'); }).join('');
-      return '<a class="sec-card" href="#/s/' + c.id + '">' +
+      return '<a class="sec-card compact" href="#/s/' + c.id + '">' +
         '<div class="sec-thumbs">' + thumbs + '</div>' +
-        '<div class="sec-meta"><b>' + (lang === 'en' ? c.en : c.name) + '</b>' +
-        '<small>' + s.itemsCount(items.length) + ' · ' + s.priceFrom(min) + '</small></div>' +
-        '<span class="sec-go">' + (lang === 'ar' ? '‹' : '›') + '</span></a>';
+        '<div class="sec-meta"><b>' + (lang === 'en' ? c.en : c.name) + '</b>' + meta + '</div>' +
+        '</a>';
     }).join('');
     return '<section class="view">' +
-      '<a class="back" href="#/">' + (lang === 'ar' ? '›' : '‹') + ' ' + (lang === 'ar' ? 'الرئيسية' : 'Home') + '</a>' +
+      backLink('#/', lang === 'ar' ? 'الرئيسية' : 'Home') +
       '<h1 class="view-title">' + s.menuTitle + '</h1>' +
       '<p class="view-sub">' + s.menuSub + '</p>' +
       '<div class="index-grid">' + cards + '</div></section>';
   }
 
-  /* ---------------- قسم ---------------- */
-  function sectionView(id) {
-    var c = CATBY[id];
-    if (!c) return menuView();
+  /* ---------------- فروع القسم (اللحوم / العصائر) ---------------- */
+  function branchesView(c) {
     var s = T();
-    if (c.readyBoxes) return readyBoxesView(c);
+    var cards = c.groups.map(function (g, gi) {
+      var items = g.items;
+      var min = Math.min.apply(null, items.map(function (it) { return priceOf(it.id); }));
+      var thumbs = items.slice(0, 3).map(function (it) { return img(ITEMS[it.id], 'thumb'); }).join('');
+      return '<a class="branch-card" href="#/s/' + c.id + '/' + gi + '">' +
+        '<div class="branch-thumbs">' + thumbs + '</div>' +
+        '<div class="branch-meta"><b>' + gn(g) + '</b>' +
+          '<small>' + s.branchCount(items.length) + ' · ' + s.priceFrom(moneyNum(min)) + '</small></div>' +
+        '<span class="sec-go">' + arrow() + '</span></a>';
+    }).join('');
+    return '<section class="view">' +
+      backLink('#/menu', s.back) +
+      '<h1 class="view-title">' + (lang === 'en' ? c.en : c.name) + '</h1>' +
+      '<p class="view-sub">' + s.branchSub + '</p>' +
+      '<div class="branches">' + cards + '</div></section>';
+  }
 
-    var groups = c.groups.map(function (g) {
-      var gname = lang === 'en' ? g.en : g.name;
-      var head = gname ? '<h3 class="group-name">' + gname + '</h3>' : '';
-      var cards = g.items.map(function (it) {
-        var o = ITEMS[it.id];
-        return '<button type="button" class="item-card" data-item="' + it.id + '">' +
-          img(o, 'item-img') +
-          '<span class="item-name">' + nm(o) + '</span>' +
-          '<span class="item-price">' + money(priceOf(it.id)) + '</span>' +
-          '<span class="item-kcal">' + kcalText(kcalOf(it.id)) + '</span>' +
-          '</button>';
-      }).join('');
-      return '<div class="group">' + head + '<div class="items">' + cards + '</div></div>';
+  /* ---------------- كارت الصنف ---------------- */
+  function itemCard(it) {
+    var o = ITEMS[it.id];
+    var extra = '';
+    if (o.bread && ITEMS[o.bread]) {
+      extra = '<span class="item-bread">' + T().onBread + ' ' + nm(ITEMS[o.bread]) + '</span>';
+    } else if (o.isPlate) {
+      extra = '<span class="item-spoon"><img src="images/items/spoon.svg" alt="">' + T().spoon + '</span>';
+    }
+    var badge = o.direct ? '<span class="item-direct">+</span>' : '';
+    return '<button type="button" class="item-card" data-item="' + it.id + '">' + badge + img(o, 'item-img') +
+      '<span class="item-name">' + nm(o) + '</span>' + extra +
+      '<span class="item-price">' + money(priceOf(it.id)) + '</span>' +
+      '<span class="item-kcal">' + kcalText(kcalOf(it.id)) + '</span></button>';
+  }
+
+  /* ---------------- قسم / فرع ---------------- */
+  function sectionView(catId, gi) {
+    var c = CATBY[catId];
+    if (!c) return menuView();
+    if (c.readyBoxes) return readyBoxesView(c);
+    var s = T();
+    var multi = !!c.branchNav && c.groups.length > 1;
+    if (multi && (gi === null || gi === undefined || isNaN(gi) || !c.groups[gi])) return branchesView(c);
+
+    var groups = multi ? [c.groups[gi]] : c.groups;
+    var hints = [c.sandwichable ? s.hintSandwich : s.hintPlain];
+    if (catId === 'meat') hints.push(s.hintDirect);
+    if (catId === 'bread') hints.push(s.hintPlates);
+    if (catId === 'ready') hints.push(s.hintReadyBread);
+
+    var bar = '';
+    if (multi) {
+      bar = '<div class="branchbar">' + c.groups.map(function (g, i) {
+        return '<a class="' + (i === gi ? 'on' : '') + '" href="#/s/' + c.id + '/' + i + '">' + gn(g) + '</a>';
+      }).join('') + '</div>';
+    }
+
+    var blocks = groups.map(function (g) {
+      var head = gn(g) ? '<h3 class="group-name">' + gn(g) + '</h3>' : '';
+      return '<div class="group">' + head + '<div class="items">' + g.items.map(itemCard).join('') + '</div></div>';
     }).join('');
 
     return '<section class="view">' +
-      '<a class="back" href="#/menu">' + (lang === 'ar' ? '›' : '‹') + ' ' + s.back + '</a>' +
+      (multi ? backLink('#/s/' + c.id, s.backBranches) : backLink('#/menu', s.back)) +
       '<h1 class="view-title">' + (lang === 'en' ? c.en : c.name) + '</h1>' +
-      '<p class="view-sub">' + (c.sandwichable ? s.hintSandwich : s.hintPlain) + '</p>' +
-      groups +
+      '<p class="view-sub">' + hints.join('<br>') + '</p>' +
+      bar + blocks +
       '<a class="btn btn-ghost view-box" href="#/box">' + s.boxTitle + ' (' + allItems() + ')</a>' +
       '</section>';
   }
 
+  /* ---------------- العلب الجاهزة ---------------- */
   function readyBoxPrice(rb) {
-    return rb.items.reduce(function (n, e) { return n + priceOf(e.id) + priceOf(wrapId(e.wrap || '')); }, 0);
+    return round05(rb.items.reduce(function (n, e) { return n + entryPrice(e); }, 0));
   }
   function readyBoxesView(c) {
     var s = T();
@@ -402,7 +552,7 @@ const LUNCHBOX_CONFIG = {
         '</div>';
     }).join('');
     return '<section class="view">' +
-      '<a class="back" href="#/menu">' + (lang === 'ar' ? '›' : '‹') + ' ' + s.back + '</a>' +
+      backLink('#/menu', s.back) +
       '<h1 class="view-title">' + (lang === 'en' ? c.en : c.name) + '</h1>' +
       '<p class="view-sub">' + s.readyHint + '</p>' +
       '<div class="ready-list">' + cards + '</div></section>';
@@ -419,9 +569,7 @@ const LUNCHBOX_CONFIG = {
 
   function boxRow(e, i) {
     var it = ITEMS[e.id];
-    var bits = [];
-    if (e.wrap) bits.push(wrapLabel(e.wrap));
-    if (e.salad) bits.push(saladLabel(e.salad));
+    var bits = entryBits(e);
     return '<div class="box-row">' +
       img(it, 'box-img') +
       '<div class="box-meta"><b>' + nm(it) + '</b>' +
@@ -442,8 +590,7 @@ const LUNCHBOX_CONFIG = {
     var b = activeBox();
     var clip = null;
     try { clip = JSON.parse(localStorage.getItem(CLIP_KEY) || 'null'); } catch (e) {}
-    var head =
-      '<a class="back" href="#/menu">' + (lang === 'ar' ? '›' : '‹') + ' ' + s.back + '</a>' +
+    var head = backLink('#/menu', s.back) +
       '<h1 class="view-title">' + s.boxTitle + '</h1>' +
       '<p class="view-sub">' + s.boxSub + '</p>' + boxTabs();
 
@@ -484,14 +631,33 @@ const LUNCHBOX_CONFIG = {
   }
 
   /* ---------------- الفاتورة ---------------- */
+  function sentStale() {
+    if (!order.sent) return false;
+    var d = order.delivery;
+    return order.sent.total !== grandTotal() || order.sent.items !== allItems() ||
+      order.sent.method !== d.method || order.sent.time !== d.time;
+  }
+
   function invoiceView() {
     var s = T();
-    if (!allItems()) {
-      return '<section class="view"><a class="back" href="#/box">' + (lang === 'ar' ? '›' : '‹') + ' ' + s.backBoxes + '</a>' +
-        '<h1 class="view-title">' + s.invoiceTitle + '</h1>' +
-        '<div class="empty"><p>' + s.emptyAll + '</p><a class="btn btn-red" href="#/menu">' + s.emptyCta + '</a></div></section>';
-    }
     var d = order.delivery;
+
+    if (!allItems()) {
+      return '<section class="view">' + backLink('#/box', s.backBoxes) +
+        '<h1 class="view-title">' + s.invoiceTitle + '</h1>' +
+        '<div class="empty"><p>' + s.invEmpty + '</p>' +
+        '<a class="btn btn-red" href="#/menu">' + s.emptyCta + '</a></div></section>';
+    }
+
+    var banner = '';
+    if (order.sent) {
+      var stale = sentStale();
+      banner = '<div class="sentbar' + (stale ? ' warn' : '') + '">' +
+        '<span class="sb-ico">' + (stale ? '⚠' : '✓') + '</span>' +
+        '<span>' + (stale ? s.sentChanged : s.sentNote) +
+        '<small>' + s.sentAt(clockText(order.sent.at)) + '</small></span></div>';
+    }
+
     var methods = ['school', 'home', 'work'].map(function (m) {
       return '<button type="button" class="mchip' + (d.method === m ? ' on' : '') + '" data-method="' + m + '">' + methodLabelFor(m) + '</button>';
     }).join('');
@@ -502,17 +668,21 @@ const LUNCHBOX_CONFIG = {
     var boxes = order.boxes.map(function (b, i) {
       var rows = b.items.map(function (e) {
         var it = ITEMS[e.id];
-        var bits = [];
-        if (e.wrap) bits.push(wrapLabel(e.wrap));
-        if (e.salad) bits.push(saladLabel(e.salad));
+        var bits = entryBits(e);
         return '<div class="inv-row"><span class="inv-name">' + nm(it) + (e.qty > 1 ? ' ×' + e.qty : '') +
           (bits.length ? '<small>' + bits.join(' · ') + '</small>' : '') + '</span>' +
           '<span class="inv-kc">' + kcalText(entryKcal(e) * e.qty) + '</span>' +
           '<span class="inv-price">' + money(entryPrice(e) * e.qty) + '</span></div>';
       }).join('');
       return '<div class="inv-box">' +
-        '<div class="inv-box-head"><b>' + boxName(i) + '</b>' +
-        (b.qty > 1 ? '<span class="inv-qty">' + s.qtyTimes(b.qty) + '</span>' : '') + '</div>' +
+        '<div class="inv-box-head">' +
+          '<span class="inv-head-l"><b>' + boxName(i) + '</b>' +
+          (b.qty > 1 ? '<span class="inv-qty">' + s.qtyTimes(b.qty) + '</span>' : '') + '</span>' +
+          '<span class="inv-acts">' +
+          '<button type="button" class="inv-edit" data-invedit="' + i + '">✎ ' + s.invEdit + '</button>' +
+          '<button type="button" class="inv-del" data-invdel="' + i + '">× ' + s.invRemove + '</button>' +
+          '</span>' +
+        '</div>' +
         rows +
         '<div class="inv-box-foot"><span>' + (b.qty > 1 ? s.boxTotal + ' × ' + b.qty : s.boxTotal) + '</span><b>' + money(boxTotal(b) * b.qty) + '</b></div>' +
         '<div class="inv-box-foot sub"><span>' + (b.qty > 1 ? s.boxKcal + ' × ' + b.qty : s.boxKcal) + '</span><b>' + kcalText(boxKcal(b) * b.qty) + '</b></div>' +
@@ -520,9 +690,12 @@ const LUNCHBOX_CONFIG = {
     }).join('');
 
     var feeNow = fee();
+    var btnLabel = (order.sent && sentStale()) ? s.resendBtn : s.orderBtn;
     return '<section class="view">' +
-      '<a class="back" href="#/box">' + (lang === 'ar' ? '›' : '‹') + ' ' + s.backBoxes + '</a>' +
+      backLink('#/box', s.backBoxes) +
       '<h1 class="view-title">' + s.invoiceTitle + '</h1>' +
+      '<p class="view-sub">' + s.invoiceSub + '</p>' +
+      banner +
       '<div class="delivery">' +
         '<h3>' + s.deliveryTitle + '</h3>' +
         '<div class="mchips">' + methods + '</div>' +
@@ -537,7 +710,8 @@ const LUNCHBOX_CONFIG = {
         '<div class="totline"><span>' + s.feeLabel + '</span><b>' + (feeNow ? money(feeNow) : s.free) + '</b></div>' +
         '<div class="totline big"><span>' + s.grandTotal + '</span><b>' + money(grandTotal()) + '</b></div>' +
         '<div class="totline"><span>' + s.kcalAll + '</span><b>' + kcalText(allKcal()) + '</b></div>' +
-        '<button type="button" class="btn btn-wa btn-block" id="orderBtn">' + s.orderBtn + '</button>' +
+        '<button type="button" class="btn btn-wa btn-block" id="orderBtn">' + btnLabel + '</button>' +
+        '<button type="button" class="tool tool-add" data-addbox="1">+ ' + s.addBox + '</button>' +
       '</div></section>';
   }
 
@@ -547,6 +721,7 @@ const LUNCHBOX_CONFIG = {
   function openSheet(id) {
     var it = ITEMS[id];
     if (!it) return;
+    if (sheetItem && sheetItem.id === id && !$('#sheet').hidden) return;
     sheetItem = it;
     sheetWrap = it.sandwichable ? null : 'none';
     sheetSalad = '';
@@ -555,21 +730,36 @@ const LUNCHBOX_CONFIG = {
     document.body.classList.add('no-scroll');
   }
   function closeSheet() {
-    $('#sheet').hidden = true;
-    document.body.classList.remove('no-scroll');
+    if (!$('#sheet').hidden) {
+      $('#sheet').hidden = true;
+      document.body.classList.remove('no-scroll');
+    }
     sheetItem = null; sheetWrap = null; sheetSalad = '';
   }
-  function wrapOption(wrap, label, addPrice, addKcal) {
+  function closeSheetNav() {
+    if (itemFromHash()) location.replace(baseHash());
+    else closeSheet();
+  }
+
+  function wrapOption(wrap, label, isPlate) {
     var on = sheetWrap === wrap;
+    var p = wrap === 'none' ? 1 : portionOf(wrap);
+    var addP = wrap === 'none' ? 0 : priceOf(wrapId(wrap));
+    var addK = wrap === 'none' ? 0 : kcalOf(wrapId(wrap));
+    var price = round05(priceOf(sheetItem.id) * p + addP);
+    var kcal = Math.round(kcalOf(sheetItem.id) * p + addK);
     return '<button type="button" class="wopt' + (on ? ' on' : '') + '" data-wrap="' + wrap + '">' +
-      '<span class="wopt-n">' + label + '</span>' +
-      '<span class="wopt-p">' + money(priceOf(sheetItem.id) + addPrice) + '</span>' +
-      '<span class="wopt-k">' + kcalText(kcalOf(sheetItem.id) + addKcal) + '</span>' +
+      '<span class="wopt-n">' + label + (p !== 1 ? '<i class="wopt-x">×' + p + '</i>' : '') + '</span>' +
+      '<span class="wopt-k">' + kcalText(kcal) + '</span>' +
+      '<span class="wopt-p">' + money(price) + '</span>' +
+      (isPlate ? '<span class="wopt-sp"><img src="images/items/spoon.svg" alt="">' + T().spoon + '</span>' : '') +
       '</button>';
   }
+
   function drawSheet() {
     var s = T();
     var it = sheetItem;
+    if (!it) return;
     var body = '<div class="sheet-head">' + img(it, 'sheet-img') +
       '<div><h3 id="sheetTitle">' + nm(it) + '</h3>' +
       '<small>' + (lang === 'en' ? it.catNameEn : it.catName) + '</small>' +
@@ -577,27 +767,41 @@ const LUNCHBOX_CONFIG = {
 
     if (it.sandwichable) {
       body += '<p class="sheet-label">' + s.sheetBread + '</p><div class="wopts">';
-      body += wrapOption('none', s.noWrap, 0, 0);
+      body += wrapOption('none', s.noWrap, false);
       BREAD_IDS.forEach(function (bid) {
-        var b = ITEMS[bid];
-        body += wrapOption('b:' + bid, nm(b), priceOf(bid), kcalOf(bid));
+        body += wrapOption('b:' + bid, nm(ITEMS[bid]), false);
       });
       body += '</div><p class="sheet-label">' + s.sheetPlate + '</p><div class="wopts">';
       PLATE_IDS.forEach(function (pid) {
-        var p = ITEMS[pid];
-        body += wrapOption('p:' + pid, nm(p), priceOf(pid), kcalOf(pid));
+        body += wrapOption('p:' + pid, nm(ITEMS[pid]), true);
       });
       body += '</div><p class="sheet-label">' + s.sheetSalad + '</p><div class="salad-chips">';
       body += '<button type="button" class="schip' + (sheetSalad === '' ? ' on' : '') + '" data-salad="">' + s.noSalad + '</button>';
       SALAD_IDS.forEach(function (sid) {
-        body += '<button type="button" class="schip' + (sheetSalad === sid ? ' on' : '') + '" data-salad="' + sid + '">' + nm(ITEMS[sid]) + '</button>';
+        body += '<button type="button" class="schip' + (sheetSalad === sid ? ' on' : '') + '" data-salad="' + sid + '">' +
+          nm(ITEMS[sid]) + ' +' + moneyNum(saladAddOf(sid)) + '</button>';
       });
       body += '</div>';
     }
 
-    var total = priceOf(it.id) + (sheetWrap && sheetWrap.indexOf(':') > -1 ? priceOf(wrapId(sheetWrap)) : 0);
-    var totalKcal = kcalOf(it.id) + (sheetWrap && sheetWrap.indexOf(':') > -1 ? kcalOf(wrapId(sheetWrap)) : 0) + (sheetSalad ? kcalOf(sheetSalad) : 0);
+    var entry = { id: it.id, wrap: (it.sandwichable && sheetWrap && sheetWrap !== 'none') ? sheetWrap : '', salad: it.sandwichable ? sheetSalad : '', qty: 1 };
+    var total = entryPrice(entry);
+    var totalKcal = entryKcal(entry);
     var ready = !it.sandwichable || sheetWrap !== null;
+
+    /* تفصيل السعر: الصنف + العيش/الطبق + السلطة */
+    if (it.sandwichable && entry.wrap) {
+      var wid = wrapId(entry.wrap), isPlate = entry.wrap.charAt(0) === 'p';
+      var p = portionOf(entry.wrap);
+      body += '<div class="brk"><div class="brk-h">' + s.breakdown + '</div>' +
+        '<div><span>' + s.priceItem + ' — ' + nm(it) + (p !== 1 ? ' (' + s.portionWord + ' ×' + p + ')' : '') + '</span><b>' + money(priceOf(it.id) * p) + '</b></div>' +
+        '<div><span>' + (isPlate ? s.pricePlate : s.priceBread) + ' — ' + nm(ITEMS[wid]) + '</span><b>' + money(priceOf(wid)) + '</b></div>' +
+        (entry.salad ? '<div><span>' + s.priceSalad + ' — ' + nm(ITEMS[entry.salad]) + '</span><b>' + money(saladAddOf(entry.salad)) + '</b></div>' : '') +
+        (isPlate ? '<div><span>' + s.spoon + '</span><b>' + s.free + '</b></div>' : '') +
+        '<div class="b-tot"><span>' + s.lineTotal + '</span><b>' + money(total) + '</b></div>' +
+        '</div>';
+    }
+
     body += '<div class="sheet-foot"><div class="sheet-total"><b>' + money(total) + '</b><small>' + kcalText(totalKcal) + '</small></div>' +
       '<button type="button" class="btn btn-red sheet-add" id="sheetAdd"' + (ready ? '' : ' disabled') + '>' +
       (ready ? s.add : s.needPick) + '</button></div>';
@@ -607,21 +811,29 @@ const LUNCHBOX_CONFIG = {
   function addToBox() {
     var it = sheetItem;
     if (!it) return;
-    var wrap = it.sandwichable ? (sheetWrap === 'none' ? '' : sheetWrap) : '';
+    var wrap = it.sandwichable ? (sheetWrap === 'none' ? '' : (sheetWrap || '')) : '';
     var salad = it.sandwichable ? sheetSalad : '';
     var b = activeBox();
     var found = null;
-    b.items.forEach(function (e) { if (e.id === it.id && e.wrap === wrap && (e.salad || '') === (salad || '')) found = e; });
+    b.items.forEach(function (e) { if (e.id === it.id && (e.wrap || '') === wrap && (e.salad || '') === (salad || '')) found = e; });
     if (found) found.qty += 1; else b.items.push({ id: it.id, wrap: wrap, salad: salad, qty: 1 });
     save();
+    var bits = entryBits({ id: it.id, wrap: wrap, salad: salad, qty: 1 });
+    var msg = T().added(nm(it) + (bits.length ? ' — ' + bits.join(' · ') : ''));
+    closeSheetNav();
     renderChrome();
-    closeSheet();
-    var bits = [];
-    if (wrap) bits.push(wrapLabel(wrap));
-    if (salad) bits.push(saladLabel(salad));
-    toast(T().added(nm(it) + (bits.length ? ' — ' + bits.join(' · ') : '')));
-    if (routeName() === 'box') app.innerHTML = boxView();
-    if (routeName() === 'order') app.innerHTML = invoiceView();
+    toast(msg);
+  }
+
+  function addDirect(id) {
+    var it = ITEMS[id];
+    if (!it) return;
+    var b = activeBox();
+    var found = null;
+    b.items.forEach(function (e) { if (e.id === id && !e.wrap && !e.salad) found = e; });
+    if (found) found.qty += 1; else b.items.push({ id: id, wrap: '', salad: '', qty: 1 });
+    save(); renderChrome();
+    toast(T().added(nm(it)));
   }
 
   function addBox() {
@@ -641,9 +853,9 @@ const LUNCHBOX_CONFIG = {
     });
     order.boxes.push(b);
     order.active = order.boxes.length - 1;
-    save(); renderChrome();
+    save();
     location.hash = '#/box';
-    app.innerHTML = boxView();
+    renderChrome();
     toast(T().boxAdded);
   }
 
@@ -657,8 +869,9 @@ const LUNCHBOX_CONFIG = {
       b.items.forEach(function (e) {
         var it = ITEMS[e.id];
         var line = '  • ' + nm(it);
-        if (e.wrap) line += ' — ' + wrapLabel(e.wrap);
-        if (e.salad) line += ' + ' + saladLabel(e.salad);
+        if (e.wrap) line += ' — ' + wrapLabel(e.wrap) + (e.wrap.charAt(0) === 'p' ? ' (' + s.waSpoon + ')' : '');
+        if (e.salad) line += ' + ' + (ITEMS[e.salad] ? nm(ITEMS[e.salad]) : e.salad) + ' +' + money(saladAddOf(e.salad));
+        if (it.bread && ITEMS[it.bread]) line += ' (' + s.onBread + ' ' + nm(ITEMS[it.bread]) + ')';
         if (e.qty > 1) line += ' ×' + e.qty;
         line += ' — ' + money(entryPrice(e) * e.qty);
         lines.push(line);
@@ -667,7 +880,7 @@ const LUNCHBOX_CONFIG = {
       lines.push('');
     });
     lines.push(s.waSubtotal + ': ' + money(allTotal()));
-    lines.push(s.waDelivery + ': ' + methodLabel(order.delivery.method) + ' — ' + (fee() ? money(fee()) : s.free));
+    lines.push(s.waDelivery + ': ' + methodLabelFor(order.delivery.method) + ' — ' + (fee() ? money(fee()) : s.free));
     lines.push(s.waTime + ': ' + order.delivery.time);
     lines.push(s.waTotal + ': ' + money(grandTotal()));
     lines.push(s.waKcal + ': ' + kcalText(allKcal()));
@@ -677,12 +890,20 @@ const LUNCHBOX_CONFIG = {
   }
 
   /* ---------------- الراوتر والهيدر ---------------- */
+  function hashParts() {
+    return (location.hash || '#/').replace(/^#\/?/, '').split('/').filter(function (x) { return x !== ''; });
+  }
+  function baseHash() { return (location.hash || '#/').replace(/\/i\/[^\/]+$/, ''); }
+  function itemFromHash() {
+    var m = (location.hash || '').match(/\/i\/([^\/]+)$/);
+    return m ? m[1] : null;
+  }
   function routeName() {
-    var h = (location.hash || '#/').replace(/^#\/?/, '');
-    if (h.indexOf('s/') === 0) return 'section';
-    if (h === 'box') return 'box';
-    if (h === 'order') return 'order';
-    if (h === 'menu') return 'menu';
+    var p = hashParts();
+    if (p[0] === 's') return 'section';
+    if (p[0] === 'box') return 'box';
+    if (p[0] === 'order') return 'order';
+    if (p[0] === 'menu') return 'menu';
     return 'home';
   }
 
@@ -695,7 +916,7 @@ const LUNCHBOX_CONFIG = {
     $('#footText').innerHTML = s.footer;
     var rn = routeName();
     $('#stickyCount').textContent = n
-      ? (lang === 'en' ? n + ' items · ' + money(grandTotal()) : n + ' صنف · ' + money(grandTotal()))
+      ? (lang === 'en' ? n + (n === 1 ? ' item · ' : ' items · ') + money(grandTotal()) : n + ' صنف · ' + money(grandTotal()))
       : (lang === 'en' ? 'Your order is empty' : 'طلبك فاضي');
     $('#stickyHint').textContent = n
       ? (lang === 'en' ? boxes + (boxes === 1 ? ' box' : ' boxes') + ' in this order' : boxes + ' علبة في الطلب')
@@ -717,15 +938,27 @@ const LUNCHBOX_CONFIG = {
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
   }
 
-  function route() {
-    var h = (location.hash || '#/').replace(/^#\/?/, '');
-    if (h.indexOf('s/') === 0) app.innerHTML = sectionView(h.slice(2));
-    else if (h === 'menu') app.innerHTML = menuView();
-    else if (h === 'box') app.innerHTML = boxView();
-    else if (h === 'order') app.innerHTML = invoiceView();
+  var renderedBase = null;
+
+  function renderRoute() {
+    var p = hashParts();
+    if (p[0] === 's' && p[1]) app.innerHTML = sectionView(p[1], p[2] !== undefined ? parseInt(p[2], 10) : null);
+    else if (p[0] === 'menu') app.innerHTML = menuView();
+    else if (p[0] === 'box') app.innerHTML = boxView();
+    else if (p[0] === 'order') app.innerHTML = invoiceView();
     else app.innerHTML = homeView();
+  }
+
+  function route(force) {
+    var base = baseHash();
+    if (force || base !== renderedBase) {
+      renderRoute();
+      renderedBase = base;
+      window.scrollTo(0, 0);
+    }
+    var iid = itemFromHash();
+    if (iid) openSheet(iid); else closeSheet();
     renderChrome();
-    window.scrollTo(0, 0);
   }
 
   function setLang(next) {
@@ -733,14 +966,32 @@ const LUNCHBOX_CONFIG = {
     lang = next;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
     applyDir();
-    if (!$('#sheet').hidden) closeSheet();
-    route();
+    closeSheet();
+    route(true);
+  }
+
+  function sendOrder() {
+    if (!allItems()) return;
+    var text = orderText();
+    window.open(waUrl(text), '_blank');
+    order.sent = { at: Date.now(), items: allItems(), total: grandTotal(), method: order.delivery.method, time: order.delivery.time };
+    save();
+    app.innerHTML = invoiceView();
+    renderChrome();
+    window.scrollTo(0, 0);
   }
 
   /* ---------------- الأحداث ---------------- */
   app.addEventListener('click', function (e) {
     var item = e.target.closest('[data-item]');
-    if (item) { openSheet(item.getAttribute('data-item')); return; }
+    if (item) {
+      var iid = item.getAttribute('data-item');
+      var o = ITEMS[iid];
+      if (!o) return;
+      if (o.direct) { addDirect(iid); return; }
+      location.hash = baseHash() + '/i/' + iid;
+      return;
+    }
 
     var ready = e.target.closest('[data-ready]');
     if (ready) { openReadyBox(ready.getAttribute('data-ready')); return; }
@@ -750,6 +1001,28 @@ const LUNCHBOX_CONFIG = {
 
     if (e.target.closest('[data-addbox]')) { addBox(); return; }
 
+    var invEdit = e.target.closest('[data-invedit]');
+    if (invEdit) {
+      var ei = parseInt(invEdit.getAttribute('data-invedit'), 10);
+      if (order.boxes[ei]) { order.active = ei; save(); }
+      location.hash = '#/box';
+      return;
+    }
+
+    var invDel = e.target.closest('[data-invdel]');
+    if (invDel) {
+      var idx = parseInt(invDel.getAttribute('data-invdel'), 10);
+      order.boxes.splice(idx, 1);
+      if (!order.boxes.length) order.boxes.push(newBox());
+      if (order.active >= order.boxes.length) order.active = order.boxes.length - 1;
+      if (order.active > idx) order.active -= 1;
+      save();
+      app.innerHTML = invoiceView();
+      renderChrome();
+      toast(T().boxRemoved);
+      return;
+    }
+
     var del = e.target.closest('[data-del]');
     if (del) {
       activeBox().items.splice(parseInt(del.getAttribute('data-del'), 10), 1);
@@ -757,10 +1030,10 @@ const LUNCHBOX_CONFIG = {
     }
     var q = e.target.closest('[data-qty]');
     if (q) {
-      var i = parseInt(q.getAttribute('data-i'), 10);
-      var d = parseInt(q.getAttribute('data-qty'), 10);
+      var qi = parseInt(q.getAttribute('data-i'), 10);
+      var qd = parseInt(q.getAttribute('data-qty'), 10);
       var list = activeBox().items;
-      list[i].qty = Math.max(1, Math.min(50, list[i].qty + d));
+      list[qi].qty = Math.max(1, Math.min(50, list[qi].qty + qd));
       save(); app.innerHTML = boxView(); renderChrome(); return;
     }
     var bq = e.target.closest('[data-bqty]');
@@ -778,7 +1051,7 @@ const LUNCHBOX_CONFIG = {
       try { clip = JSON.parse(localStorage.getItem(CLIP_KEY) || '[]'); } catch (err) {}
       if (!clip.length) return;
       var nb = newBox();
-      nb.items = clip.map(function (e) { return { id: e.id, wrap: e.wrap || '', salad: e.salad || '', qty: e.qty || 1 }; });
+      nb.items = clip.map(function (x) { return { id: x.id, wrap: x.wrap || '', salad: x.salad || '', qty: x.qty || 1 }; });
       order.boxes.push(nb); order.active = order.boxes.length - 1;
       save(); app.innerHTML = boxView(); renderChrome(); toast(T().pasted); return;
     }
@@ -796,10 +1069,7 @@ const LUNCHBOX_CONFIG = {
       order.delivery.method = m.getAttribute('data-method');
       save(); app.innerHTML = invoiceView(); renderChrome(); return;
     }
-    if (e.target.closest('#orderBtn')) {
-      if (allItems()) window.open(waUrl(orderText()), '_blank');
-      return;
-    }
+    if (e.target.closest('#orderBtn')) { sendOrder(); return; }
   });
 
   app.addEventListener('change', function (e) {
@@ -810,7 +1080,7 @@ const LUNCHBOX_CONFIG = {
   });
 
   $('#sheet').addEventListener('click', function (e) {
-    if (e.target.closest('[data-close]')) { closeSheet(); return; }
+    if (e.target.closest('[data-close]')) { closeSheetNav(); return; }
     var w = e.target.closest('[data-wrap]');
     if (w) { sheetWrap = w.getAttribute('data-wrap'); drawSheet(); return; }
     var sc = e.target.closest('[data-salad]');
@@ -819,7 +1089,7 @@ const LUNCHBOX_CONFIG = {
   });
 
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !$('#sheet').hidden) closeSheet();
+    if (e.key === 'Escape' && !$('#sheet').hidden) closeSheetNav();
   });
 
   $('#lang').addEventListener('click', function (e) {
@@ -828,11 +1098,11 @@ const LUNCHBOX_CONFIG = {
   });
 
   $('#stickyBtn').addEventListener('click', function () {
-    if (routeName() === 'order') { if (allItems()) window.open(waUrl(orderText()), '_blank'); }
+    if (routeName() === 'order') { if (allItems()) sendOrder(); }
     else location.hash = allItems() ? '#/order' : '#/menu';
   });
 
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', function () { route(false); });
   applyDir();
-  route();
+  route(true);
 })();

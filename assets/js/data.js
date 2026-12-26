@@ -148,6 +148,7 @@ const PRICING = {
   'tahini':            { price: 8,  kcal: 90 },
   'mayo':              { price: 5,  kcal: 60 },
   'coleslaw':          { price: 8,  kcal: 80 },
+  'ketchup':           { price: 4,  kcal: 20 },
 
   /* ---- حلويات السوبر ماركت ---- */
   'gum':               { price: 3,  kcal: 5   },
@@ -170,6 +171,7 @@ const PRICING = {
   'water-1l':          { price: 8,  kcal: 0 },
 
   /* ---- سندوتشات جاهزة (حجم موحد + سلطة) ---- */
+  'rs-burger':         { price: 30, kcal: 430 },
   'rs-shawarma':       { price: 30, kcal: 420 },
   'rs-beef-shawarma':  { price: 35, kcal: 460 },
   'rs-liver':          { price: 25, kcal: 380 },
@@ -195,8 +197,43 @@ const BREAD_IDS = [
 const PLATE_IDS = ['plate-small', 'plate-medium', 'plate-large'];
 
 /* أنواع السلطة اللي تظهر لما تختار سندوتش (من قسم الخضروات والسلطات) */
-const SALAD_IDS = ['cucumber', 'carrot', 'cherry-tomato', 'green-salad', 'tahini', 'mayo', 'coleslaw'];
+const SALAD_IDS = ['cucumber', 'carrot', 'cherry-tomato', 'green-salad', 'tahini', 'mayo', 'coleslaw', 'ketchup'];
 
+/* ============================================================
+   حجم كل خبز / طبق: كمية الصنف اللي بياخدها
+   الفينو الفرنساوي طويل ورفيع فبياخد كمية أكبر من الرغيف العادي،
+   والبيتي بان صغير فبياخد أقل — والسعر والسعرات بيتحسبوا على الأساس ده.
+   1.00 = الكمية القياسية (سعر الصنف زي ما هو في PRICING)
+   ============================================================ */
+const BREAD_META = {
+  'fino-medium':  { portion: 1.00 },  // فينو متوسط — القياسي
+  'fino-french':  { portion: 1.35 },  // فينو فرنساوي — طويل وبياخد كمية أكبر
+  'fino-petit':   { portion: 0.80 },  // بيتي بان — صغير
+  'kaiser':       { portion: 1.05 },  // كيذر — أكبر شوية
+  'white-bread':  { portion: 0.90 },
+  'baladi':       { portion: 1.10 },
+  'whole-grain':  { portion: 1.00 },
+  'syrian':       { portion: 1.15 },  // عيش سوري — رفيع وبيتلف
+  'white-small':  { portion: 0.70 },
+  'toast':        { portion: 0.85 },
+  'toast-shapes': { portion: 0.90 },
+  /* الأطباق: الطبق الكبير بياخد كمية أكبر */
+  'plate-small':  { portion: 0.80 },
+  'plate-medium': { portion: 1.00 },
+  'plate-large':  { portion: 1.40 }
+};
+
+/* سعر إضافة السلطة جوه السندوتش (أقل من سعر الطبق الكامل بتاعها) */
+const SALAD_ADD = {
+  'cucumber': 2, 'carrot': 2, 'cherry-tomato': 3, 'green-salad': 3,
+  'tahini': 4, 'mayo': 3, 'coleslaw': 3, 'ketchup': 2
+};
+
+/* ترتيب الأقسام في صفحة الفهرس: ٧ أقسام يمين و٧ شمال،
+   من اليمين للشمال في الصف الأول: اللحوم ← العصائر، وهكذا.
+   عدّل الترتيب من السطر ده بس. */
+const SECTION_ORDER = ['meat', 'cheese', 'sides', 'pizza', 'bakery', 'dairy', 'fruits',
+                       'juices', 'salads', 'sweets', 'water', 'bread', 'ready', 'readybox'];
 /* التوصيل — الرسوم زي ما نادر حددها */
 const DELIVERY = {
   fee: 20,                 // جنيه — للمنزل أو العمل
@@ -213,6 +250,7 @@ const CATEGORIES = [
   {
     id: 'meat',
     name: 'اللحوم', en: 'Meat',
+    branchNav: true,
     tagline: 'فراخ، لحوم حمراء وأسماك',
     taglineEn: 'Chicken, red meat and fish',
     sandwichable: true,
@@ -239,10 +277,10 @@ const CATEGORIES = [
           { id: 'liver-alexandrian', name: 'كبدة إسكندراني',   en: 'Alexandrian liver' },
           { id: 'liver-fried',       name: 'كبدة مقلية',       en: 'Fried liver' },
           { id: 'beef-shawarma',     name: 'شاورما لحمة',      en: 'Beef shawarma' },
-          { id: 'hawawshi-full',     name: 'رغيف حواوشي',      en: 'Hawawshi loaf' },
-          { id: 'hawawshi-half',     name: 'نصف رغيف حواوشي',  en: 'Half hawawshi' },
-          { id: 'hawawshi-mini',     name: 'ميني حواوشي',      en: 'Mini hawawshi' },
-          { id: 'sambousek',         name: 'سمبوسة لحمة مفرومة', en: 'Minced beef sambousek' },
+          { id: 'hawawshi-full',     name: 'رغيف حواوشي',      en: 'Hawawshi loaf', noBread: true },
+          { id: 'hawawshi-half',     name: 'نصف رغيف حواوشي',  en: 'Half hawawshi', noBread: true },
+          { id: 'hawawshi-mini',     name: 'ميني حواوشي',      en: 'Mini hawawshi', noBread: true },
+          { id: 'sambousek',         name: 'سمبوسة لحمة مفرومة', en: 'Minced beef sambousek', noBread: true },
           { id: 'hot-dog',           name: 'سوسيس',            en: 'Sausage hot dog' },
           { id: 'pastirma',          name: 'بسطرمة',           en: 'Pastirma' },
           { id: 'luncheon',          name: 'لانشون',           en: 'Luncheon meat' }
@@ -281,7 +319,7 @@ const CATEGORIES = [
   },
   {
     id: 'bread',
-    name: 'الخبز', en: 'Bread',
+    name: 'الخبز والأطباق', en: 'Bread and plates',
     tagline: 'فينو، كيذر، بلدي، سوري، توست والأطباق',
     taglineEn: 'Fino, kaiser, baladi, Syrian, toast and plates',
     groups: [
@@ -313,7 +351,7 @@ const CATEGORIES = [
   },
   {
     id: 'sides',
-    name: 'البطاطس والفول والطعمية', en: 'Potato, beans and falafel',
+    name: 'البطاطس والفول', en: 'Potato and beans',
     tagline: 'فول، طعمية، بطاطس وبيض',
     taglineEn: 'Fava beans, falafel, potato and eggs',
     sandwichable: true,
@@ -323,7 +361,7 @@ const CATEGORIES = [
         items: [
           { id: 'foul',          name: 'فول',               en: 'Fava beans' },
           { id: 'taameya',       name: 'طعمية',             en: 'Falafel' },
-          { id: 'fries',         name: 'بطاطس مقليه',       en: 'French fries' },
+          { id: 'fries',         name: 'بطاطس بيوريه مهروسة', en: 'Mashed potato puree' },
           { id: 'fries-sticks',  name: 'بطاطس محمرة صوابع', en: 'Fried potato sticks' },
           { id: 'chips',         name: 'بطاطس شيبس',        en: 'Potato chips' },
           { id: 'boiled-egg',    name: 'بيض مسلوق',         en: 'Boiled egg' },
@@ -408,6 +446,7 @@ const CATEGORIES = [
   {
     id: 'juices',
     name: 'العصائر', en: 'Juices',
+    branchNav: true,
     tagline: 'فريش أو معلبات',
     taglineEn: 'Fresh or canned',
     groups: [
@@ -457,9 +496,9 @@ const CATEGORIES = [
   },
   {
     id: 'salads',
-    name: 'الخضروات و السلطات', en: 'Vegetables and salads',
-    tagline: 'خيار، جزر، سلطة، طحينة، كول سلو',
-    taglineEn: 'Cucumber, carrot, salad, tahini, coleslaw',
+    name: 'السلطات والصوصات', en: 'Salads and sauces',
+    tagline: 'خيار، جزر، سلطة، طحينة، كاتشب، كول سلو',
+    taglineEn: 'Cucumber, carrot, salad, tahini, ketchup, coleslaw',
     groups: [
       {
         name: '', en: '',
@@ -470,7 +509,8 @@ const CATEGORIES = [
           { id: 'green-salad',   name: 'سلطه خضراء',    en: 'Green salad' },
           { id: 'tahini',        name: 'طحينه',         en: 'Tahini dip' },
           { id: 'mayo',          name: 'مايونيز',       en: 'Mayonnaise' },
-          { id: 'coleslaw',      name: 'كول سلو',       en: 'Coleslaw' }
+          { id: 'coleslaw',      name: 'كول سلو',       en: 'Coleslaw' },
+          { id: 'ketchup',       name: 'كاتشب',         en: 'Ketchup' }
         ]
       }
     ]
@@ -519,38 +559,44 @@ const CATEGORIES = [
   },
   {
     id: 'ready',
-    name: 'سندوتشات جاهزه', en: 'Ready sandwiches',
+    name: 'السندوتشات الجاهزة', en: 'Ready sandwiches',
     tagline: 'كل السندوتشات بالسلطه — حجم سندوتش موحد',
     taglineEn: 'All sandwiches come with salad — one standard size',
     groups: [
       {
         name: '', en: '',
         items: [
-          { id: 'rs-shawarma',      name: 'ساندوتش شاورما فراخ',   en: 'Chicken shawarma sandwich' },
-          { id: 'rs-beef-shawarma', name: 'ساندوتش شاورما لحمة',   en: 'Beef shawarma sandwich' },
-          { id: 'rs-liver',         name: 'ساندوتش كبدة إسكندراني', en: 'Alexandrian liver sandwich' },
-          { id: 'rs-taameya',       name: 'ساندوتش طعمية',         en: 'Falafel sandwich' },
-          { id: 'rs-foul',          name: 'ساندوتش فول',           en: 'Fava bean sandwich' },
-          { id: 'rs-fries',         name: 'ساندوتش بطاطس',         en: 'Fries sandwich' },
-          { id: 'rs-tuna',          name: 'ساندوتش تونة',          en: 'Tuna sandwich' },
-          { id: 'rs-halloumi',      name: 'ساندوتش حلومي',         en: 'Halloumi sandwich' },
-          { id: 'rs-roumy',         name: 'ساندوتش جبنة رومي',     en: 'Roumi cheese sandwich' },
-          { id: 'rs-sausage',       name: 'ساندوتش سجق',           en: 'Sausage sandwich' },
-          { id: 'rs-kofta',         name: 'ساندوتش كفتة',          en: 'Kofta sandwich' },
-          { id: 'rs-shish',         name: 'ساندوتش شيش طاووق',     en: 'Shish tawook sandwich' }
+          { id: 'rs-shawarma',      name: 'ساندوتش شاورما فراخ',   en: 'Chicken shawarma sandwich', bread: 'syrian' },
+          { id: 'rs-beef-shawarma', name: 'ساندوتش شاورما لحمة',   en: 'Beef shawarma sandwich', bread: 'syrian' },
+          { id: 'rs-liver',         name: 'ساندوتش كبدة إسكندراني', en: 'Alexandrian liver sandwich', bread: 'fino-petit' },
+          { id: 'rs-taameya',       name: 'ساندوتش طعمية',         en: 'Falafel sandwich', bread: 'baladi' },
+          { id: 'rs-foul',          name: 'ساندوتش فول',           en: 'Fava bean sandwich', bread: 'baladi' },
+          { id: 'rs-fries',         name: 'ساندوتش بطاطس',         en: 'Fries sandwich', bread: 'fino-medium' },
+          { id: 'rs-tuna',          name: 'ساندوتش تونة',          en: 'Tuna sandwich', bread: 'toast' },
+          { id: 'rs-halloumi',      name: 'ساندوتش حلومي',         en: 'Halloumi sandwich', bread: 'kaiser' },
+          { id: 'rs-roumy',         name: 'ساندوتش جبنة رومي',     en: 'Roumi cheese sandwich', bread: 'fino-medium' },
+          { id: 'rs-sausage',       name: 'ساندوتش سجق',           en: 'Sausage sandwich', bread: 'fino-medium' },
+          { id: 'rs-kofta',         name: 'ساندوتش كفتة',          en: 'Kofta sandwich', bread: 'baladi' },
+          { id: 'rs-shish',         name: 'ساندوتش شيش طاووق',     en: 'Shish tawook sandwich', bread: 'syrian' },
+          { id: 'rs-burger',        name: 'ساندوتش برجر فراخ',     en: 'Chicken burger sandwich', bread: 'kaiser' }
         ]
       }
     ]
   },
   {
     id: 'readybox',
-    name: 'لانش بوكس جاهز', en: 'Ready lunch boxes',
+    name: 'أصناف اللانش بوكس الجاهز', en: 'Ready lunch box sets',
     tagline: 'علب جاهزة تختارها وتعدّل فيها',
     taglineEn: 'Ready boxes you can pick and then edit',
     readyBoxes: true,
     groups: []
   }
 ];
+
+/* ترتيب الأقسام في الفهرس بيتم هنا (٧ يمين / ٧ شمال) */
+CATEGORIES.sort(function (a, b) {
+  return SECTION_ORDER.indexOf(a.id) - SECTION_ORDER.indexOf(b.id);
+});
 
 /* العلب الجاهزة — كل علبة بتتفتح كعلبة جديدة تقدر تعدّل فيها */
 const READY_BOXES = [

@@ -485,3 +485,150 @@ section{ padding:30px 16px; }
 .qty button{ width:26px; height:26px; font-size:14px; }
 .qty span{ min-width:16px; font-size:13px; }
 .rm{ width:24px; height:24px; font-size:14px; }
+
+/* ============================================================
+   v3 — فروع، فهرس ٧ يمين / ٧ شمال، تسعير الخبز والسلطة،
+   الملعقة، وإلغاء العلبة من الفاتورة
+   ============================================================ */
+
+/* ---------- فهرس الأقسام: ٧ أقسام يمين و٧ شمال ---------- */
+.index-grid{
+  grid-template-columns:1fr 1fr;
+  grid-auto-flow:column;
+  grid-template-rows:repeat(7, minmax(0,1fr));
+  gap:8px;
+}
+.sec-card.compact{
+  flex-direction:column; align-items:stretch; gap:6px;
+  padding:8px; border-radius:16px;
+}
+.sec-card.compact .sec-thumbs{ width:100%; height:38px; border-radius:11px; }
+.sec-card.compact .sec-meta b{ font-size:12.5px; line-height:1.35; }
+.sec-card.compact .sec-meta small{ font-size:10px; line-height:1.4; }
+.sec-card.compact .sec-go{ display:none; }
+
+/* ---------- الفروع (اللحوم / العصائر) ---------- */
+.branches{ display:grid; gap:10px; }
+.branch-card{
+  display:flex; align-items:center; gap:12px;
+  background:#fff; border:1.5px solid var(--line); border-radius:var(--radius);
+  padding:12px; text-decoration:none; color:var(--navy); box-shadow:var(--shadow-sm);
+  transition:border-color .15s, transform .12s;
+}
+.branch-card:active{ transform:scale(.99); }
+.branch-card:hover{ border-color:var(--red); }
+.branch-thumbs{
+  display:flex; align-items:center; gap:2px; flex:0 0 auto;
+  width:92px; height:58px; padding:4px;
+  background:linear-gradient(180deg,#FFF6E4,#FFF1DE); border-radius:14px; overflow:hidden;
+}
+.branch-thumbs .thumb{ width:33%; height:100%; object-fit:contain; }
+.branch-meta{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
+.branch-meta b{ font-size:16px; }
+.branch-meta small{ font-size:11.5px; color:var(--muted); line-height:1.5; }
+.branchbar{ display:flex; gap:8px; overflow-x:auto; padding:2px 0 12px; -webkit-overflow-scrolling:touch; }
+.branchbar a{
+  flex:0 0 auto; padding:9px 16px; border-radius:999px; border:1.5px solid var(--line);
+  background:#fff; color:var(--navy); font-size:13.5px; font-weight:800; text-decoration:none;
+}
+.branchbar a.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
+
+/* ---------- كارت الصنف: العيش / الملعقة / الإضافة المباشرة ---------- */
+.item-bread{
+  font-size:10px; font-weight:800; color:#3F6B22; background:#F0F7EA;
+  border-radius:999px; padding:1px 8px; line-height:1.7;
+}
+.item-spoon{
+  display:inline-flex; align-items:center; gap:4px;
+  font-size:10px; font-weight:700; color:var(--navy-soft);
+  background:#EEF1F8; border-radius:999px; padding:1px 8px 1px 5px;
+}
+.item-spoon img{ width:13px; height:13px; }
+.item-direct{
+  position:absolute; top:8px; inset-inline-start:8px;
+  font-size:10px; font-weight:800; color:#fff; background:#5C8A3A;
+  border-radius:999px; padding:1px 8px; line-height:1.7;
+}
+
+/* ---------- شيت الاختيار: الحجم والتفصيل ---------- */
+.wopt-x{
+  font-size:10px; font-weight:800; color:var(--navy);
+  background:#EEF1F8; border-radius:999px; padding:0 6px; line-height:1.7;
+}
+.wopt-sp{ font-size:10px; color:var(--muted); flex:1 1 100%; }
+.brk{
+  background:var(--cream); border:1px dashed var(--line); border-radius:14px;
+  padding:10px 12px; margin:10px 0 2px; font-size:12.5px;
+}
+.brk div{ display:flex; justify-content:space-between; gap:10px; padding:2px 0; }
+.brk .b-tot{
+  border-top:1px dashed var(--line); margin-top:5px; padding-top:7px;
+  font-weight:800; font-size:14px;
+}
+.brk .b-tot b{ color:var(--red); }
+.brk-h{ font-size:12px; font-weight:800; margin-bottom:4px; }
+
+/* ---------- الفاتورة: إلغاء علبة + شريط الإرسال ---------- */
+.inv-box-head{ gap:8px; flex-wrap:wrap; }
+.inv-head-l{ display:flex; align-items:center; gap:8px; }
+.inv-del{
+  border:1.5px solid var(--line); background:#fff; color:var(--red);
+  border-radius:999px; font-size:11.5px; font-weight:800; padding:5px 11px;
+  cursor:pointer; font-family:inherit; margin-inline-start:auto;
+}
+.inv-del:hover{ border-color:var(--red); background:var(--red-soft); }
+.sentbar{
+  display:flex; gap:10px; align-items:flex-start;
+  background:#EAF7EF; border:1.5px solid #BEE6CD; color:#14532D;
+  border-radius:var(--radius); padding:12px 14px; margin-bottom:12px;
+  font-size:13px; font-weight:700; line-height:1.6;
+}
+.sentbar.warn{ background:#FFF6E4; border-color:#F3D79A; color:#7A4E00; }
+.sentbar small{ display:block; font-weight:600; font-size:11.5px; opacity:.9; }
+.sentbar .sb-ico{ font-size:16px; line-height:1.2; }
+.inv-empty-note{ font-size:12px; color:var(--muted); text-align:center; margin:6px 0 0; }
+
+/* أزرار تعديل/إلغاء العلبة في الفاتورة */
+.inv-acts{ display:flex; align-items:center; gap:6px; margin-inline-start:auto; }
+.inv-edit{
+  border:1.5px solid var(--line); background:#fff; color:var(--navy);
+  border-radius:999px; font-size:11.5px; font-weight:800; padding:5px 11px;
+  cursor:pointer; font-family:inherit;
+}
+.inv-edit:hover{ border-color:var(--navy); background:#F4F6FB; }
+
+/* ---------- شيت الاختيار: صفوف أقصر للعيش والأطباق ---------- */
+.wopt{
+  display:grid; grid-template-columns:1fr auto auto; align-items:center;
+  column-gap:6px; row-gap:0; padding:7px 10px;
+}
+.wopt-n{ grid-column:1; grid-row:1; font-size:12.6px; font-weight:700; line-height:1.35; }
+.wopt-x{ grid-column:2; grid-row:1; font-size:10px; font-weight:800; }
+.wopt-p{ grid-column:3; grid-row:1 / span 2; font-size:13px; font-weight:800; white-space:nowrap; }
+.wopt-k{ grid-column:1 / span 2; grid-row:2; font-size:10.5px; }
+.wopt-sp{ grid-column:1 / span 3; grid-row:3; font-size:10px; color:var(--muted); }
+.wopt-sp img{ width:13px; height:13px; vertical-align:-2px; margin-inline-end:4px; display:inline-block; }
+
+/* ---------- شيت الاختيار: قايمة سطر واحد للعيش والأطباق ---------- */
+.wopts{ grid-template-columns:1fr; gap:6px; }
+.wopt{ display:grid; grid-template-columns:1fr auto auto; align-items:center; column-gap:8px; padding:7px 12px; }
+.wopt-n{ grid-column:1; grid-row:1; font-size:13px; font-weight:700; line-height:1.4; }
+.wopt-x{
+  font-style:normal; font-size:10px; font-weight:800; color:var(--navy);
+  background:#EEF1F8; border-radius:999px; padding:0 6px; margin-inline-start:5px; display:inline-block;
+}
+.wopt-k{ grid-column:2; grid-row:1; font-size:10.5px; color:var(--muted); white-space:nowrap; }
+.wopt-p{ grid-column:3; grid-row:1; font-size:13.5px; font-weight:800; color:var(--red); white-space:nowrap; }
+.wopt-sp{ grid-column:1 / span 3; grid-row:2; font-size:10px; color:var(--muted); }
+.wopt-sp img{ width:13px; height:13px; vertical-align:-2px; margin-inline-end:4px; display:inline-block; }
+
+/* ---------- صف الصنف في العلبة: مساحة أكبر للتفاصيل ---------- */
+.box-row{ gap:6px; padding:8px; }
+.box-img{ width:40px; height:40px; }
+.box-price{ min-width:38px; font-size:12.5px; }
+.box-meta b{ font-size:13px; }
+.box-meta small{ font-size:10.5px; }
+.qty button{ width:24px; height:24px; font-size:13px; }
+.qty span{ min-width:14px; font-size:12.5px; }
+.rm{ width:22px; height:22px; font-size:13px; }
+.wopt-sp img, .item-spoon img{ width:15px; height:15px; }
