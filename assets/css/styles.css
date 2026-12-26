@@ -739,3 +739,41 @@ section{ padding:30px 16px; }
   .sticky-info b{ font-size:13px; }
   .sticky-info small{ font-size:11px; }
 }
+
+/* ---------- v4.2: أزرار العلبة فوق المحتوى + كروت دائرية في آخر الفهرس ---------- */
+.box-cta{
+  position:sticky; top:var(--topbar-h, 58px); z-index:35;
+  display:block; margin:0 0 12px; padding:7px;
+  background:#fff; border:1.5px solid var(--line); border-radius:16px;
+  box-shadow:0 8px 20px rgba(10,27,71,.10);
+}
+.box-cta-row{ display:flex; gap:8px; }
+.box-cta .btn{
+  min-width:0; padding:12px 10px; font-size:13.5px;
+  white-space:nowrap; line-height:1.2;
+}
+.box-cta-row .btn{ flex:1 1 0; }
+.box-cta .box-cta-repeat{ width:100%; margin-top:6px; padding:9px 10px; font-size:12.5px; }
+.box-cta .btn[disabled]{ opacity:.45; }
+
+.round-row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+.round-card{
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:#fff; border:1.5px solid var(--line); border-radius:20px;
+  padding:12px 8px 13px; text-align:center; text-decoration:none; color:inherit;
+}
+.round-card:active{ transform:scale(.99); }
+.round-card:hover{ border-color:#E7C9A6; }
+.round-circle{
+  width:84px; height:84px; border-radius:50%; flex:0 0 auto;
+  background:var(--cream); border:2px solid #fff;
+  box-shadow:0 6px 16px rgba(10,27,71,.10), inset 0 0 0 1.5px var(--line);
+  display:grid; place-items:center; overflow:hidden;
+}
+.round-circle .round-img{ width:72%; height:72%; object-fit:contain; }
+.round-card b{ font-size:12.5px; line-height:1.3; }
+.round-card small{ font-size:10px; color:var(--muted); line-height:1.4; }
+@media (max-width:360px){
+  .box-cta .btn{ font-size:12.5px; padding:12px 8px; }
+  .round-circle{ width:74px; height:74px; }
+}

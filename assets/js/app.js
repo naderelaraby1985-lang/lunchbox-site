@@ -142,6 +142,12 @@ const LUNCHBOX_CONFIG = {
       ords: ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'],
       stepOf: function (i, n) { return (i + 1) + ' من ' + n; },
       finishBox: function (name) { return 'انتهيت من ' + name; },
+      continueBox: 'استكمال العلبة',
+      finishOrder: 'انتهيت من الأوردر كاملاً',
+      addNewBox: 'إضافة علبة جديدة',
+      repeatPrev: 'تكرار العلبة السابقة',
+      repeatPrevOf: function (name) { return 'تكرار ' + name; },
+      repeatPrevConfirm: 'العلبة الحالية فيها أصناف — تكرار العلبة السابقة هيستبدل محتواها. نكمل؟',
       finishEmpty: 'العلبة دي فاضية — ضيف صنف الأول.',
       boxReady: function (name) { return name + ' اتجهزت — دي اللي بعدها'; },
       dupHint: 'العلبة اللي قبلها فيها أصناف — تحب تكررها؟',
@@ -302,6 +308,12 @@ const LUNCHBOX_CONFIG = {
       ords: ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'],
       stepOf: function (i, n) { return (i + 1) + ' of ' + n; },
       finishBox: function (name) { return 'Done with ' + name; },
+      continueBox: 'Keep adding items',
+      finishOrder: 'Finish the whole order',
+      addNewBox: 'Add a new box',
+      repeatPrev: 'Repeat the previous box',
+      repeatPrevOf: function (name) { return 'Repeat ' + name; },
+      repeatPrevConfirm: 'This box has items — repeating the previous box will replace them. Continue?',
       finishEmpty: 'This box is empty — add an item first.',
       boxReady: function (name) { return name + ' is done — here is the next one'; },
       dupHint: 'The previous box has items — copy it?',
@@ -573,10 +585,34 @@ const LUNCHBOX_CONFIG = {
       '</a>';
   }
 
+  /* آخر أقسام بتتعرض كدوائر جنب بعض في صف بعرض الصفحة */
+  function roundCard(c) {
+    var s = T(), first, meta;
+    if (c.readyBoxes) {
+      first = img(ITEMS[READY_BOXES[0].items[0].id], 'round-img');
+      meta = READY_BOXES.length + ' ' + (lang === 'en' ? 'ready boxes' : 'علبة جاهزة');
+    } else {
+      var items = catItems(c);
+      first = img(ITEMS[items[0].id], 'round-img');
+      if (c.branchNav) {
+        meta = c.groups.map(gn).join(' · ');
+      } else {
+        var min = Math.min.apply(null, items.map(function (it) { return priceOf(it.id); }));
+        meta = s.itemsCount(items.length) + ' · ' + s.priceFrom(moneyNum(min));
+      }
+    }
+    return '<a class="round-card" href="#/s/' + c.id + '">' +
+      '<span class="round-circle">' + first + '</span>' +
+      '<b>' + (lang === 'en' ? c.en : c.name) + '</b>' +
+      '<small>' + meta + '</small></a>';
+  }
+
   function menuView() {
     var s = T();
     var right = CATEGORIES.slice(0, INDEX_RIGHT_COUNT);
-    var left = CATEGORIES.slice(INDEX_RIGHT_COUNT);
+    var rest = CATEGORIES.slice(INDEX_RIGHT_COUNT);
+    var rounds = rest.slice(Math.max(0, rest.length - INDEX_ROUND_COUNT));
+    var left = rest.slice(0, Math.max(0, rest.length - rounds.length));
     return '<section class="view">' +
       backLink('#/', lang === 'ar' ? 'الرئيسية' : 'Home') +
       '<h1 class="view-title">' + s.menuTitle + '</h1>' +
@@ -584,7 +620,9 @@ const LUNCHBOX_CONFIG = {
       '<div class="index-cols">' +
         '<div class="index-col">' + right.map(function (c) { return sectionCard(c, true); }).join('') + '</div>' +
         '<div class="index-col">' + left.map(function (c) { return sectionCard(c, false); }).join('') + '</div>' +
-      '</div></section>';
+      '</div>' +
+      '<div class="round-row">' + rounds.map(roundCard).join('') + '</div>' +
+      '</section>';
   }
 
   /* ---------------- فروع القسم (اللحوم / العصائر) ---------------- */
@@ -762,7 +800,23 @@ const LUNCHBOX_CONFIG = {
     var links = '<div class="foot-links"><a href="#/order">' + s.invoiceTitle + ' · ' + money(allTotal()) + '</a>' + histLink() +
       '<button type="button" class="danger" data-restart="1">' + s.restart + '</button></div>';
 
-    return '<section class="view">' + head + boxStepper() + dup + panel + links + '</section>';
+    /* شريط ثابت فوق المحتوى: زرارين المرحلة جنب بعض + تكرار العلبة السابقة تحيتهم */
+    var prevHas = idx > 0 && order.boxes[idx - 1] && order.boxes[idx - 1].items.length;
+    var cta = '<div class="box-cta">' +
+      '<div class="box-cta-row">' +
+      (b.items.length
+        ? '<button type="button" class="btn btn-red" data-finish="1">' + s.finishBox(boxName(idx)) + '</button>' +
+          '<a class="btn btn-ghost" href="#/menu">' + s.continueBox + '</a>'
+        : '<button type="button" class="btn btn-red" data-finishorder="1">' + s.finishOrder + '</button>' +
+          '<a class="btn btn-ghost" href="#/menu">' + s.addNewBox + '</a>') +
+      '</div>' +
+      (idx > 0
+        ? '<button type="button" class="btn btn-ghost box-cta-repeat" data-repeatprev="' + (idx - 1) + '"' +
+          (prevHas ? '' : ' disabled') + '>' + s.repeatPrevOf(boxName(idx - 1)) + '</button>'
+        : '') +
+      '</div>';
+
+    return '<section class="view">' + head + cta + boxStepper() + dup + panel + links + '</section>';
   }
 
   /* ---------------- تاريخ الطلبات ---------------- */
@@ -1161,10 +1215,12 @@ const LUNCHBOX_CONFIG = {
     $('#brandSub').textContent = lang === 'en' ? 'لانش بوكس' : 'LUNCH BOX';
     $('#footText').innerHTML = s.footer;
     var rn = routeName();
+    var tb = document.querySelector('.topbar');
+    if (tb) document.documentElement.style.setProperty('--topbar-h', tb.offsetHeight + 'px');
     if (rn === 'box' && n) {
-      /* في صفحة العلب الشريط بيعرض العلبة اللي إنت فيها */
-      $('#stickyCount').textContent = boxName(order.active);
-      $('#stickyHint').textContent = T().stepOf(order.active, order.boxes.length) + ' · ' + money(grandTotal());
+      /* في صفحة العلب: الشريط السفلي بيعرض الإجمالي الجاري اللي بيتحدّث مع كل صنف */
+      $('#stickyCount').textContent = (lang === 'en' ? 'Grand total · ' : 'الإجمالي الكلي · ') + money(grandTotal());
+      $('#stickyHint').textContent = boxName(order.active) + ' · ' + T().stepOf(order.active, order.boxes.length);
     } else {
       $('#stickyCount').textContent = n
         ? (lang === 'en' ? n + (n === 1 ? ' item · ' : ' items · ') + money(grandTotal()) : n + ' صنف · ' + money(grandTotal()))
@@ -1177,8 +1233,8 @@ const LUNCHBOX_CONFIG = {
     if (rn === 'order') {
       btn.textContent = s.orderBtn; btn.className = 'btn btn-wa'; btn.disabled = !n;
     } else if (rn === 'box') {
-      var ab = activeBox();
-      btn.textContent = !n ? s.ctaStart : (ab.items.length ? s.finishBox(boxName(order.active)) : s.goOrder);
+      /* الزرار الأساسي بقى فوق، فاللي تحت بيفتح الفاتورة */
+      btn.textContent = n ? s.invoiceTitle : s.ctaStart;
       btn.className = 'btn btn-red'; btn.disabled = false;
     } else {
       btn.textContent = n ? s.goOrder : s.ctaStart;
@@ -1277,6 +1333,17 @@ const LUNCHBOX_CONFIG = {
     location.hash = '#/order';
   }
 
+  /* خلصت علبة — تقدر تنهي الأوردر كله أو تضيف علبة جديدة */
+  function finishOrder() {
+    var i = order.active;
+    if (order.boxes.length > 1 && !order.boxes[i].items.length) {
+      order.boxes.splice(i, 1);
+      order.active = Math.max(0, Math.min(i, order.boxes.length - 1));
+      save();
+    }
+    location.hash = '#/order';
+  }
+
   function duplicateBox(from) {
     var src = order.boxes[from];
     if (!src) return;
@@ -1355,6 +1422,15 @@ const LUNCHBOX_CONFIG = {
     if (ready) { openReadyBox(ready.getAttribute('data-ready')); return; }
 
     if (e.target.closest('[data-finish]')) { finishBox(); return; }
+    if (e.target.closest('[data-finishorder]')) { finishOrder(); return; }
+    var rpb = e.target.closest('[data-repeatprev]');
+    if (rpb) {
+      var pi = parseInt(rpb.getAttribute('data-repeatprev'), 10);
+      if (pi >= 0 && order.boxes[pi] && order.boxes[pi].items.length && pi !== order.active) {
+        if (!order.boxes[order.active].items.length || window.confirm(T().repeatPrevConfirm)) duplicateBox(pi);
+      }
+      return;
+    }
 
     var bn = e.target.closest('[data-boxnav]');
     if (bn) {
@@ -1484,7 +1560,7 @@ const LUNCHBOX_CONFIG = {
   $('#stickyBtn').addEventListener('click', function () {
     var rn = routeName();
     if (rn === 'order') { if (allItems()) sendOrder(); return; }
-    if (rn === 'box') { if (!allItems()) { location.hash = '#/menu'; return; } finishBox(); return; }
+    if (rn === 'box') { location.hash = allItems() ? '#/order' : '#/menu'; return; }
     location.hash = allItems() ? '#/order' : '#/menu';
   });
 
