@@ -488,8 +488,10 @@ const LUNCHBOX_CONFIG = {
   function grandTotal() { return round05(allTotal() + (allItems() ? fee() : 0)); }
 
   /* ---------------- أدوات ---------------- */
+  function asset(p) { return p + '?v=' + BUILD_VERSION; }
+
   function img(it, cls) {
-    return '<img class="' + (cls || '') + '" src="images/items/' + it.id + '.svg" alt="' + nm(it) + '" loading="lazy">';
+    return '<img class="' + (cls || '') + '" src="' + asset('images/items/' + it.id + '.svg') + '" alt="' + nm(it) + '" loading="lazy">';
   }
   function toast(msg) {
     var t = $('#toast');
@@ -534,7 +536,7 @@ const LUNCHBOX_CONFIG = {
     var s = T();
     var n = allItems();
     return '<section class="hero">' +
-      '<div class="hero-logo"><img src="images/logo.png" alt="LUNCH BOX"></div>' +
+      '<div class="hero-logo"><img src="' + asset('images/logo.png') + '" alt="LUNCH BOX"></div>' +
       '<h1>' + s.heroTitle + '</h1>' +
       '<p class="lead">' + s.heroLead + '</p>' +
       '<div class="hero-cta">' +
@@ -652,7 +654,7 @@ const LUNCHBOX_CONFIG = {
     if (o.bread && ITEMS[o.bread]) {
       extra = '<span class="item-bread">' + T().onBread + ' ' + nm(ITEMS[o.bread]) + '</span>';
     } else if (o.isPlate) {
-      extra = '<span class="item-spoon"><img src="images/items/spoon.svg" alt="">' + T().spoon + '</span>';
+      extra = '<span class="item-spoon"><img src="' + asset('images/items/spoon.svg') + '" alt="">' + T().spoon + '</span>';
     }
     var badge = o.direct ? '<span class="item-direct">+</span>' : '';
     return '<button type="button" class="item-card" data-item="' + it.id + '">' + badge + img(o, 'item-img') +
@@ -1051,7 +1053,7 @@ const LUNCHBOX_CONFIG = {
       '<span class="wopt-n">' + label + (p !== 1 ? '<i class="wopt-x">×' + p + '</i>' : '') + '</span>' +
       '<span class="wopt-k">' + kcalText(kcal) + '</span>' +
       '<span class="wopt-p">' + money(price) + '</span>' +
-      (isPlate ? '<span class="wopt-sp"><img src="images/items/spoon.svg" alt="">' + T().spoon + '</span>' : '') +
+      (isPlate ? '<span class="wopt-sp"><img src="' + asset('images/items/spoon.svg') + '" alt="">' + T().spoon + '</span>' : '') +
       '</button>';
   }
 
