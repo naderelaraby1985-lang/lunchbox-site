@@ -122,8 +122,23 @@ const LUNCHBOX_CONFIG = {
       welcomeTitle: 'ابدأ من جديد',
       welcomeSub: 'فيه أوردر لسه بتجهزه — تحب تكمل ولا تبدأ غيره؟',
       welcomeHistory: 'الطلبات السابقة',
-      welcomeResume: 'تكملة اختيار الأصناف',
+      welcomeResume: 'تكملة اختيار الأصناف اللي اخترتها',
       welcomeUseOld: 'استخدام أوردر سابق والتعديل عليه',
+      welcomeNew: 'اطلب أوردر جديد',
+      welcomeEditSent: 'تعديل على اوردر تم إرساله فى نفس اليوم',
+      welcomeCancel: 'إلغاء اوردر',
+      cancelTitle: 'إلغاء أوردر',
+      cancelSub: 'اختار الأوردر اللي عايز تلغيه — هيتسجل «ملغي» ويفضل في طلباتك السابقة.',
+      cancelBtn: 'إلغاء الطلب',
+      cancelConfirm: 'متأكد إنك عايز تلغي الطلب ده؟',
+      cancelDone: 'الطلب اتلغى — ومسجل في طلباتك السابقة',
+      cancelledBadge: 'ملغي',
+      sentTodayEmpty: 'مفيش أوردرات اتبعتت النهاردة.',
+      sentTitle: 'أوردرات اتبعتت',
+      sentSub: 'اختار الأوردر اللي عايز تعدّله — هيفتح في الفاتورة، تعدّل وتعيد الإرسال على نفس المحادثة.',
+      amendOrder: 'عدّل الطلب',
+      newOrderConfirm: 'هيبدأ أوردر جديد ويمسح اللي بتجهزه دلوقتي. طلباتك السابقة مش هتتأثر. نكمل؟',
+      draftLine: function (n, b) { return n + ' صنف · ' + b + ' علبة'; },
       pickTitle: 'اختار أوردر سابق',
       pickSub: 'هيتحمّل في الطلب اللي بتجهزه وتقدر تعدّل عليه.',
       pickUse: 'استخدم الطلب',
@@ -305,8 +320,23 @@ const LUNCHBOX_CONFIG = {
       welcomeTitle: 'Start again',
       welcomeSub: 'You have an order in progress — continue it or start another?',
       welcomeHistory: 'Previous orders',
-      welcomeResume: 'Keep picking items',
+      welcomeResume: 'Continue the items you picked',
       welcomeUseOld: 'Use a previous order and edit it',
+      welcomeNew: 'Order something new',
+      welcomeEditSent: 'Edit an order sent today',
+      welcomeCancel: 'Cancel an order',
+      cancelTitle: 'Cancel an order',
+      cancelSub: 'Pick the order to cancel — it is marked cancelled and stays in your previous orders.',
+      cancelBtn: 'Cancel this order',
+      cancelConfirm: 'Are you sure you want to cancel this order?',
+      cancelDone: 'Order cancelled — kept in your previous orders',
+      cancelledBadge: 'Cancelled',
+      sentTodayEmpty: 'No orders were sent today.',
+      sentTitle: 'Sent orders',
+      sentSub: 'Pick the order you want to change — it opens on the invoice, you edit it and send the update on the same thread.',
+      amendOrder: 'Edit this order',
+      newOrderConfirm: 'This starts a new order and clears the one you are building. Your previous orders are not affected. Continue?',
+      draftLine: function (n, b) { return n + ' items · ' + b + ' boxes'; },
       pickTitle: 'Pick a previous order',
       pickSub: 'It loads into the order you are building so you can edit it.',
       pickUse: 'Use this order',
@@ -951,37 +981,75 @@ const LUNCHBOX_CONFIG = {
     return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ' — ' + hh + ':' + mm;
   }
 
+  function isToday(ts) {
+    var a = new Date(ts), b = new Date();
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
   function lastRoute() {
     try { return localStorage.getItem(LAST_ROUTE_KEY) || '#/box'; } catch (e) { return '#/box'; }
   }
 
   function welcomeView() {
     var s = T();
+    var hasDraft = allItems() > 0;
+    var hist = loadHistory();
+    var hasHist = hist.some(function (o) { return !o.cancelled; });
+    var hasToday = hist.some(function (o) { return !o.cancelled && isToday(o.at); });
+    var filledBoxes = order.boxes.filter(function (b) { return b.items.length; }).length;
     return '<section class="view">' +
       '<h1 class="view-title">' + s.welcomeTitle + '</h1>' +
-      '<p class="view-sub">' + s.welcomeSub + '</p>' +
+      '<p class="view-sub">' + (hasDraft ? s.welcomeSub : s.menuSub) + '</p>' +
       '<div class="welcome-card">' +
-        '<div class="welcome-info"><b>' + s.grandTotal + ' · ' + money(grandTotal()) + '</b>' +
-          '<small>' + allItems() + ' صنف · ' + order.boxes.filter(function (b) { return b.items.length; }).length + ' علبة</small></div>' +
-        '<a class="wbtn" href="#/history"><span class="wb-ico">🕘</span><b>' + s.welcomeHistory + '</b></a>' +
-        '<a class="wbtn primary" href="' + lastRoute() + '"><span class="wb-ico">▶</span><b>' + s.welcomeResume + '</b></a>' +
-        '<a class="wbtn" href="#/pick"><span class="wb-ico">⧉</span><b>' + s.welcomeUseOld + '</b></a>' +
+        (hasDraft
+          ? '<div class="welcome-info"><b>' + s.grandTotal + ' · ' + money(grandTotal()) + '</b>' +
+            '<small>' + s.draftLine(allItems(), filledBoxes) + '</small></div>'
+          : '') +
+        '<button type="button" class="wbtn primary" data-neworder="1"><span class="wb-ico">＋</span><b>' + s.welcomeNew + '</b></button>' +
+        (hasDraft
+          ? '<a class="wbtn" href="' + lastRoute() + '"><span class="wb-ico">▶</span><b>' + s.welcomeResume + '</b></a>'
+          : '') +
+        (hasHist
+          ? '<a class="wbtn" href="#/pick"><span class="wb-ico">⧉</span><b>' + s.welcomeUseOld + '</b></a>'
+          : '') +
+        (hasToday
+          ? '<a class="wbtn" href="#/sent"><span class="wb-ico">✎</span><b>' + s.welcomeEditSent + '</b></a>'
+          : '') +
+        (hasToday
+          ? '<a class="wbtn" href="#/cancel"><span class="wb-ico">✕</span><b>' + s.welcomeCancel + '</b></a>'
+          : '') +
+        (hasHist ? '<a class="wlink" href="#/history">' + s.welcomeHistory + '</a>' : '') +
       '</div></section>';
   }
 
-  var pickMode = false;
+  function newOrder() {
+    var s = T();
+    if (allItems() && !window.confirm(s.newOrderConfirm)) return;
+    order.boxes = [newBox()];
+    order.active = 0;
+    order.delivery = { method: 'school', time: '07:30' };
+    order.payment = { method: 'cash' };
+    delete order.sent;
+    save();
+    location.hash = '#/menu';
+  }
+
+  var pickKind = null;
 
   function historyView() {
     var s = T();
     var h = loadHistory();
-    var head = backLink('#/menu', s.back) +
-      '<h1 class="view-title">' + s.history + '</h1>' +
-      '<p class="view-sub">' + s.historySub + '</p>';
+    var isPick = pickKind === 'pick', isSent = pickKind === 'sent', isCancel = pickKind === 'cancel';
+    var head = backLink(isPick || isSent || isCancel ? '#/welcome' : '#/menu', s.back) +
+      '<h1 class="view-title">' + (isPick ? s.pickTitle : isSent ? s.sentTitle : isCancel ? s.cancelTitle : s.history) + '</h1>' +
+      '<p class="view-sub">' + (isPick ? s.pickSub : isSent ? s.sentSub : isCancel ? s.cancelSub : s.historySub) + '</p>';
+    if (isPick) h = h.filter(function (o) { return !o.cancelled; });
+    if (isSent || isCancel) h = h.filter(function (o) { return !o.cancelled && isToday(o.at); });
 
     if (!h.length) {
       return '<section class="view">' + head +
-        '<div class="hist-empty">' + s.historyEmpty + '</div>' +
-        '<div class="foot-links"><a href="#/menu">' + s.emptyCta + '</a></div></section>';
+        '<div class="hist-empty">' + ((isSent || isCancel) ? s.sentTodayEmpty : s.historyEmpty) + '</div>' +
+        '<div class="foot-links"><a href="#/welcome">' + s.back + '</a></div></section>';
     }
 
     var top = '<div class="hist-top"><span class="hist-date">' + s.historyCount(h.length) + '</span>' +
@@ -999,7 +1067,8 @@ const LUNCHBOX_CONFIG = {
         }).join('');
         return '<div class="hist-box"><b>' + boxName(bi) + '</b><ul>' + rows + '</ul></div>';
       }).join('');
-      return '<div class="hist-card">' +
+      return '<div class="hist-card' + (o.cancelled ? ' cancelled' : '') + '">' +
+        (o.cancelled ? '<div class="hist-cancel-badge">' + s.cancelledBadge + '</div>' : '') +
         '<div class="hist-head"><b>' + s.orderNo(h.length - oi) + '</b>' +
           '<span class="hist-date">' + dateText(o.at) + '</span>' +
           '<span class="hist-total">' + money(o.total) + '</span></div>' +
@@ -1008,8 +1077,10 @@ const LUNCHBOX_CONFIG = {
           ((o.payment && o.payment.method === 'wallet') ? s.payWallet : s.payCash) + ' · ' + kcalText(o.kcal) + '</div>' +
         '<div class="hist-boxes">' + boxes + '</div>' +
         '<div class="hist-actions">' +
-          '<button type="button" class="tool primary" data-histrepeat="' + o.id + '">' +
-            (pickMode ? '⧉ ' + s.pickUse : '↺ ' + s.repeat) + '</button>' +
+          (isCancel
+            ? '<button type="button" class="tool danger" data-histcancel="' + o.id + '">✕ ' + s.cancelBtn + '</button>'
+            : '<button type="button" class="tool primary" data-histrepeat="' + o.id + '">' +
+              (isSent ? '✎ ' + s.amendOrder : isPick ? '⧉ ' + s.pickUse : '↺ ' + s.repeat) + '</button>') +
           '<button type="button" class="tool danger" data-histdel="' + o.id + '">' + s.delOrder + '</button>' +
         '</div></div>';
     }).join('');
@@ -1135,12 +1206,8 @@ const LUNCHBOX_CONFIG = {
         '<div class="totline"><span>' + s.feeLabel + '</span><b>' + (feeNow ? money(feeNow) : s.free) + '</b></div>' +
         '<div class="totline big"><span>' + s.grandTotal + '</span><b>' + money(grandTotal()) + '</b></div>' +
         '<div class="totline"><span>' + s.kcalAll + '</span><b>' + kcalText(allKcal()) + '</b></div>' +
-        (order.sent
-          ? '<div class="edit-sent">' +
-              '<button type="button" class="tool tool-edit-sent" id="orderBtn">✎ ' + s.editSent + '</button>' +
-              '<p class="edit-note">⏱ ' + s.editWindowNote + '</p>' +
-            '</div>'
-          : '<button type="button" class="btn btn-wa btn-block" id="orderBtn">' + btnLabel + '</button>') +
+        '<button type="button" class="btn btn-wa btn-block" id="orderBtn">' + btnLabel + '</button>' +
+        (order.sent ? '<p class="edit-note">⏱ ' + s.editWindowNote + '</p>' : '') +
         '<button type="button" class="tool tool-add" data-addbox="1">+ ' + s.addBox + '</button>' +
         '<div class="foot-links">' + histLink() + '</div>' +
       '</div></section>';
@@ -1360,6 +1427,8 @@ const LUNCHBOX_CONFIG = {
     if (p[0] === 'menu') return 'menu';
     if (p[0] === 'welcome') return 'welcome';
     if (p[0] === 'pick') return 'pick';
+    if (p[0] === 'sent') return 'sent';
+    if (p[0] === 'cancel') return 'cancel';
     return 'home';
   }
 
@@ -1414,13 +1483,16 @@ const LUNCHBOX_CONFIG = {
 
   function renderRoute() {
     var p = hashParts();
+    pickKind = null;
     if (p[0] === 's' && p[1]) app.innerHTML = sectionView(p[1], p[2] !== undefined ? parseInt(p[2], 10) : null);
     else if (p[0] === 'menu') app.innerHTML = menuView();
     else if (p[0] === 'box') app.innerHTML = boxView();
     else if (p[0] === 'order') app.innerHTML = invoiceView();
     else if (p[0] === 'history') app.innerHTML = historyView();
     else if (p[0] === 'welcome') app.innerHTML = welcomeView();
-    else if (p[0] === 'pick') { pickMode = true; app.innerHTML = historyView(); pickMode = false; }
+    else if (p[0] === 'pick') { pickKind = 'pick'; app.innerHTML = historyView(); }
+    else if (p[0] === 'sent') { pickKind = 'sent'; app.innerHTML = historyView(); }
+    else if (p[0] === 'cancel') { pickKind = 'cancel'; app.innerHTML = historyView(); }
     else app.innerHTML = homeView();
   }
 
@@ -1433,7 +1505,7 @@ const LUNCHBOX_CONFIG = {
       window.scrollTo(0, 0);
     }
     var rnNow = routeName();
-    if (rnNow !== 'welcome' && rnNow !== 'pick') {
+    if (rnNow !== 'welcome' && rnNow !== 'pick' && rnNow !== 'sent' && rnNow !== 'cancel') {
       try { localStorage.setItem(LAST_ROUTE_KEY, base); } catch (e) {}
     }
     var iid = itemFromHash();
@@ -1532,6 +1604,7 @@ const LUNCHBOX_CONFIG = {
 
   function repeatOrder(id) {
     var s = T();
+    var amend = pickKind === 'sent';
     var h = loadHistory(), o = null;
     for (var i = 0; i < h.length; i++) if (h[i].id === id) o = h[i];
     if (!o) return;
@@ -1547,10 +1620,30 @@ const LUNCHBOX_CONFIG = {
     order.active = 0;
     order.delivery = { method: o.delivery.method, time: o.delivery.time };
     order.payment = { method: (o.payment && o.payment.method) || 'cash' };
-    delete order.sent;
+    if (amend) {
+      /* تعديل أوردر مرسل: بنحافظ على رابطه بالطلب الأصلي عشان إعادة الإرسال تحدّثه */
+      order.sent = {
+        at: o.at, items: o.items, total: o.total, boxes: (o.boxes || []).length,
+        method: o.delivery.method, time: o.delivery.time,
+        pay: (o.payment && o.payment.method) || 'cash', histId: o.id
+      };
+    } else {
+      delete order.sent;
+    }
     save();
-    location.hash = '#/box';
+    location.hash = amend ? '#/order' : '#/box';
     toast(s.repeatDone);
+  }
+
+  function cancelOrder(id) {
+    var s = T();
+    if (!window.confirm(s.cancelConfirm)) return;
+    var h = loadHistory();
+    for (var i = 0; i < h.length; i++) if (h[i].id === id) h[i].cancelled = true;
+    saveHistory(h);
+    app.innerHTML = historyView();
+    renderChrome();
+    toast(s.cancelDone);
   }
 
   function deleteHistoryEntry(id) {
@@ -1613,10 +1706,14 @@ const LUNCHBOX_CONFIG = {
     var dupBtn = e.target.closest('[data-dup]');
     if (dupBtn) { duplicateBox(parseInt(dupBtn.getAttribute('data-dup'), 10)); return; }
 
+    if (e.target.closest('[data-neworder]')) { newOrder(); return; }
     if (e.target.closest('[data-restart]')) { restartOrder(); return; }
 
     var hr = e.target.closest('[data-histrepeat]');
     if (hr) { repeatOrder(hr.getAttribute('data-histrepeat')); return; }
+
+    var hc = e.target.closest('[data-histcancel]');
+    if (hc) { cancelOrder(hc.getAttribute('data-histcancel')); return; }
 
     var hd = e.target.closest('[data-histdel]');
     if (hd) { deleteHistoryEntry(hd.getAttribute('data-histdel')); return; }
@@ -1738,7 +1835,7 @@ const LUNCHBOX_CONFIG = {
   window.addEventListener('hashchange', function () { route(false); });
   applyDir();
   /* لو فيه أوردر لسه بتجهزه، أول حاجة بتظهر هي شاشة «ابدأ من جديد» */
-  if (allItems()) {
+  if (allItems() || loadHistory().length) {
     try { history.replaceState(null, '', '#/welcome'); } catch (e) { location.hash = '#/welcome'; }
   }
   route(true);
