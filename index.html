@@ -6,15 +6,15 @@
 <title>لانش بوكس | LUNCH BOX — علبة غداء المدرسة</title>
 <meta name="description" content="لانش بوكس: اختار أصنافك، العيش أو الطبق والسلطة، اعمل علبة أو أكتر، شوف الفاتورة والسعرات، وابعت الطلب على واتساب.">
 <meta name="theme-color" content="#EB2023">
-<link rel="icon" href="images/favicon.png?v=5.3">
-<link rel="apple-touch-icon" href="images/favicon.png?v=5.3">
-<link rel="stylesheet" href="assets/css/styles.css?v=5.3">
+<link rel="icon" href="images/favicon.png?v=5.4">
+<link rel="apple-touch-icon" href="images/favicon.png?v=5.4">
+<link rel="stylesheet" href="assets/css/styles.css?v=5.4">
 </head>
 <body>
 
 <header class="topbar">
   <a class="brand" href="#/">
-    <img src="images/logo.png?v=5.3" alt="LUNCH BOX">
+    <img src="images/logo.png?v=5.4" alt="LUNCH BOX">
     <span class="brand-txt"><b id="brandName">لانش بوكس</b><small id="brandSub">LUNCH BOX</small></span>
   </a>
   <div class="lang" id="lang" role="group" aria-label="Language / اللغة">
@@ -27,7 +27,7 @@
 <main id="app"></main>
 
 <footer class="foot">
-  <img src="images/logo.png?v=5.3" alt="LUNCH BOX">
+  <img src="images/logo.png?v=5.4" alt="LUNCH BOX">
   <p id="footText">لانش بوكس — LUNCH BOX<br>علبة غداء المدرسة، بطعم البيت.</p>
 </footer>
 
@@ -47,9 +47,22 @@
   </div>
 </div>
 
+<div class="ask" id="ask" hidden>
+  <div class="ask-back" data-askcancel="1"></div>
+  <div class="ask-card" role="dialog" aria-modal="true" aria-labelledby="askTitle" aria-describedby="askBody">
+    <div class="ask-ico" id="askIco" aria-hidden="true">!</div>
+    <h3 id="askTitle"></h3>
+    <p id="askBody"></p>
+    <div class="ask-acts">
+      <button type="button" class="btn btn-red" id="askOk"></button>
+      <button type="button" class="btn btn-ghost" id="askCancel"></button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/data.js?v=5.3"></script>
-<script src="assets/js/app.js?v=5.3"></script>
+<script src="assets/js/data.js?v=5.4"></script>
+<script src="assets/js/app.js?v=5.4"></script>
 </body>
 </html>

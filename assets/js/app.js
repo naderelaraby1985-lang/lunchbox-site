@@ -131,7 +131,7 @@ const LUNCHBOX_CONFIG = {
       cancelTitle: 'إلغاء أوردر',
       cancelSub: 'اختار الأوردر اللي عايز تلغيه — هيتسجل «ملغي» ويفضل في طلباتك السابقة.',
       cancelBtn: 'إلغاء الطلب',
-      cancelConfirm: 'متأكد إنك عايز تلغي الطلب ده؟',
+      cancelConfirm: 'الطلب هيتسجل «ملغي» ويفضل في طلباتك السابقة.',
       cancelDone: 'الطلب اتلغى — ومسجل في طلباتك السابقة',
       cancelledBadge: 'ملغي',
       sentTodayEmpty: 'مفيش أوردرات اتبعتت النهاردة.',
@@ -142,7 +142,11 @@ const LUNCHBOX_CONFIG = {
       sentTitle: 'أوردرات اتبعتت',
       sentSub: 'اختار الأوردر اللي عايز تعدّله — هيفتح في الفاتورة، تعدّل وتعيد الإرسال على نفس المحادثة.',
       amendOrder: 'عدّل الطلب',
-      newOrderConfirm: 'هيبدأ أوردر جديد ويمسح اللي بتجهزه دلوقتي. طلباتك السابقة مش هتتأثر. نكمل؟',
+      askTitle: 'تنبيه من لانش بوكس',
+      askOk: 'حسنًا',
+      askCancel: 'إلغاء',
+      askIcon: '!',
+      newOrderConfirm: 'هيبدأ أوردر جديد ويمسح اللي بتجهزه دلوقتي.',
       draftLine: function (n, b) { return n + ' صنف · ' + b + ' علبة'; },
       pickTitle: 'اختار أوردر سابق',
       pickSub: 'اختار طلب يفتح في الفاتورة وتعدّل أصنافه وتضيف عليه.',
@@ -185,7 +189,7 @@ const LUNCHBOX_CONFIG = {
       addNewBox: 'إضافة علبة جديدة',
       repeatPrev: 'تكرار العلبة السابقة',
       repeatPrevOf: function (name) { return 'تكرار ' + name; },
-      repeatPrevConfirm: 'العلبة الحالية فيها أصناف — تكرار العلبة السابقة هيستبدل محتواها. نكمل؟',
+      repeatPrevConfirm: 'محتوى العلبة الحالية هيتستبدل بالعلبة السابقة.',
       finishEmpty: 'العلبة دي فاضية — ضيف صنف الأول.',
       boxReady: function (name) { return name + ' اتجهزت — دي اللي بعدها'; },
       dupHint: 'العلبة اللي قبلها فيها أصناف — تحب تكررها؟',
@@ -194,7 +198,7 @@ const LUNCHBOX_CONFIG = {
       prevBox: 'السابق',
       nextBox: 'التالي',
       restart: 'ابدأ من جديد',
-      restartConfirm: 'هتمسح كل العلب اللي بتجهزها وترجع من الأول. طلباتك السابقة مش هتتأثر. تكمل؟',
+      restartConfirm: 'هيتمسح كل اللي بتجهزه وترجع من الأول.',
       restartDone: 'العلب اتمسحت — طلباتك السابقة زي ما هي',
       history: 'طلباتك السابقة',
       historyShort: 'الطلبات السابقة',
@@ -205,13 +209,13 @@ const LUNCHBOX_CONFIG = {
       boxesN: function (n) { return n + ' علبة'; },
       itemsN: function (n) { return n + ' صنف'; },
       repeat: 'كرر الطلب',
-      repeatConfirm: 'هيتم استبدال العلب اللي بتجهزها بالطلب ده، وهيتفتح في الفاتورة. تكمل؟',
+      repeatConfirm: 'العلب اللي بتجهزها هتتستبدل بالطلب ده، وهيتفتح في الفاتورة.',
       repeatDone: 'الطلب اتفتح في الفاتورة — عدّل اللي عايزه وابعته',
       delOrder: 'امسح',
-      delOrderConfirm: 'تمسح الطلب ده من الـ history؟',
+      delOrderConfirm: 'الطلب هيتمسح من الـ history',
       delOrderDone: 'الطلب اتمسح',
       clearHistory: 'امسح كل الطلبات',
-      clearHistoryConfirm: 'تمسح كل الطلبات المحفوظة؟ مش هينفع ترجعها.',
+      clearHistoryConfirm: 'كل الطلبات المحفوظة هتتشال نهائي.',
       clearHistoryDone: 'الـ history اتمسح',
       viewHistory: 'شوف طلباتك السابقة',
       savedToHistory: 'الطلب اتحفظ في طلباتك السابقة.',
@@ -335,7 +339,7 @@ const LUNCHBOX_CONFIG = {
       cancelTitle: 'Cancel an order',
       cancelSub: 'Pick the order to cancel — it is marked cancelled and stays in your previous orders.',
       cancelBtn: 'Cancel this order',
-      cancelConfirm: 'Are you sure you want to cancel this order?',
+      cancelConfirm: 'The order is marked “Cancelled” and stays in your previous orders.',
       cancelDone: 'Order cancelled — kept in your previous orders',
       cancelledBadge: 'Cancelled',
       sentTodayEmpty: 'No orders were sent today.',
@@ -346,7 +350,11 @@ const LUNCHBOX_CONFIG = {
       sentTitle: 'Sent orders',
       sentSub: 'Pick the order you want to change — it opens on the invoice, you edit it and send the update on the same thread.',
       amendOrder: 'Edit this order',
-      newOrderConfirm: 'This starts a new order and clears the one you are building. Your previous orders are not affected. Continue?',
+      askTitle: 'Notice from LUNCH BOX',
+      askOk: 'OK',
+      askCancel: 'Cancel',
+      askIcon: '!',
+      newOrderConfirm: 'A new order starts and the one you are building is cleared.',
       draftLine: function (n, b) { return n + ' items · ' + b + ' boxes'; },
       pickTitle: 'Pick a previous order',
       pickSub: 'Pick an order and it opens on the invoice so you can edit its items and add more.',
@@ -389,7 +397,7 @@ const LUNCHBOX_CONFIG = {
       addNewBox: 'Add a new box',
       repeatPrev: 'Repeat the previous box',
       repeatPrevOf: function (name) { return 'Repeat ' + name; },
-      repeatPrevConfirm: 'This box has items — repeating the previous box will replace them. Continue?',
+      repeatPrevConfirm: 'The contents of this box are replaced with the previous box.',
       finishEmpty: 'This box is empty — add an item first.',
       boxReady: function (name) { return name + ' is done — here is the next one'; },
       dupHint: 'The previous box has items — copy it?',
@@ -398,7 +406,7 @@ const LUNCHBOX_CONFIG = {
       prevBox: 'Previous',
       nextBox: 'Next',
       restart: 'Start over',
-      restartConfirm: 'This clears the boxes you are building and starts fresh. Your order history is not affected. Continue?',
+      restartConfirm: 'Everything you are building is cleared and you start over.',
       restartDone: 'Boxes cleared — your history is untouched',
       history: 'Your order history',
       historyShort: 'Order history',
@@ -409,13 +417,13 @@ const LUNCHBOX_CONFIG = {
       boxesN: function (n) { return n + (n === 1 ? ' box' : ' boxes'); },
       itemsN: function (n) { return n + (n === 1 ? ' item' : ' items'); },
       repeat: 'Repeat this order',
-      repeatConfirm: 'This replaces the boxes you are building with this order and opens it on the invoice. Continue?',
+      repeatConfirm: 'The boxes you are building are replaced with this order, and it opens on the invoice.',
       repeatDone: 'The order opened on the invoice — change what you need and send it.',
       delOrder: 'Delete',
-      delOrderConfirm: 'Delete this order from the history?',
+      delOrderConfirm: 'The order will be deleted from the history',
       delOrderDone: 'Order deleted',
       clearHistory: 'Clear all history',
-      clearHistoryConfirm: 'Delete every saved order? This cannot be undone.',
+      clearHistoryConfirm: 'Every saved order is deleted for good.',
       clearHistoryDone: 'History cleared',
       viewHistory: 'See your order history',
       savedToHistory: 'The order was saved in your history.',
@@ -575,6 +583,29 @@ const LUNCHBOX_CONFIG = {
     t.classList.add('show');
     clearTimeout(toast._t);
     toast._t = setTimeout(function () { t.classList.remove('show'); }, 2300);
+  }
+  /* ---------- مودال تأكيد بشكل الموقع (بدل نوافذ المتصفح) ---------- */
+  var askCb = null;
+  function closeAsk() {
+    var m = $('#ask');
+    if (!m || m.hidden) return;
+    m.hidden = true;
+    document.body.classList.remove('no-scroll');
+    askCb = null;
+  }
+  function ask(opts) {
+    var m = $('#ask');
+    if (!m) { if (opts.onOk) opts.onOk(); return; }
+    var s = T();
+    $('#askIco').textContent = opts.icon || s.askIcon || '!';
+    $('#askTitle').textContent = opts.title || s.askTitle;
+    $('#askBody').textContent = opts.body || '';
+    $('#askOk').textContent = opts.ok || s.askOk;
+    $('#askCancel').textContent = opts.cancel || s.askCancel;
+    askCb = opts.onOk || null;
+    m.hidden = false;
+    document.body.classList.add('no-scroll');
+    setTimeout(function () { var b = $('#askOk'); if (b && b.focus) b.focus(); }, 30);
   }
   function waUrl(text) { return 'https://wa.me/' + LUNCHBOX_CONFIG.whatsapp + '?text=' + encodeURIComponent(text); }
   function methodLabelFor(m) { return m === 'school' ? T().mSchool : m === 'home' ? T().mHome : T().mWork; }
@@ -1043,7 +1074,11 @@ const LUNCHBOX_CONFIG = {
 
   function newOrder() {
     var s = T();
-    if (allItems() && !window.confirm(s.newOrderConfirm)) return;
+    if (!allItems()) return startNewOrder();
+    ask({ body: s.newOrderConfirm, onOk: startNewOrder });
+  }
+
+  function startNewOrder() {
     order.boxes = [newBox()];
     order.active = 0;
     order.delivery = { method: 'school', time: '07:30' };
@@ -1629,7 +1664,11 @@ const LUNCHBOX_CONFIG = {
 
   function restartOrder() {
     var s = T();
-    if (!window.confirm(s.restartConfirm)) return;
+    ask({ body: s.restartConfirm, onOk: doRestartOrder });
+  }
+
+  function doRestartOrder() {
+    var s = T();
     order.boxes = [newBox()];
     order.active = 0;
     order.delivery = { method: 'school', time: '07:30' };
@@ -1643,11 +1682,19 @@ const LUNCHBOX_CONFIG = {
 
   function repeatOrder(id) {
     var s = T();
+    if (allItems()) {
+      ask({ body: s.repeatConfirm, onOk: function () { applyHistoryOrder(id); } });
+      return;
+    }
+    applyHistoryOrder(id);
+  }
+
+  function applyHistoryOrder(id) {
+    var s = T();
     var amend = pickKind === 'sent' || pickKind === 'pick';
     var h = loadHistory(), o = null;
     for (var i = 0; i < h.length; i++) if (h[i].id === id) o = h[i];
     if (!o) return;
-    if (allItems() && !window.confirm(s.repeatConfirm)) return;
     order.boxes = (o.boxes || []).map(function (b) {
       return {
         id: uid(), qty: b.qty || 1,
@@ -1677,7 +1724,11 @@ const LUNCHBOX_CONFIG = {
 
   function cancelOrder(id) {
     var s = T();
-    if (!window.confirm(s.cancelConfirm)) return;
+    ask({ body: s.cancelConfirm, onOk: function () { doCancelOrder(id); } });
+  }
+
+  function doCancelOrder(id) {
+    var s = T();
     var h = loadHistory();
     for (var i = 0; i < h.length; i++) if (h[i].id === id) h[i].cancelled = true;
     saveHistory(h);
@@ -1688,7 +1739,11 @@ const LUNCHBOX_CONFIG = {
 
   function deleteHistoryEntry(id) {
     var s = T();
-    if (!window.confirm(s.delOrderConfirm)) return;
+    ask({ body: s.delOrderConfirm, onOk: function () { doDeleteHistoryEntry(id); } });
+  }
+
+  function doDeleteHistoryEntry(id) {
+    var s = T();
     saveHistory(loadHistory().filter(function (o) { return o.id !== id; }));
     app.innerHTML = historyView();
     toast(s.delOrderDone);
@@ -1696,13 +1751,23 @@ const LUNCHBOX_CONFIG = {
 
   function clearHistoryAll() {
     var s = T();
-    if (!window.confirm(s.clearHistoryConfirm)) return;
+    ask({ body: s.clearHistoryConfirm, onOk: doClearHistoryAll });
+  }
+
+  function doClearHistoryAll() {
+    var s = T();
     saveHistory([]);
     app.innerHTML = historyView();
     toast(s.clearHistoryDone);
   }
 
   /* ---------------- الأحداث ---------------- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('#askOk')) { var cb = askCb; closeAsk(); if (cb) cb(); return; }
+    if (e.target.closest('#askCancel') || e.target.closest('[data-askcancel]')) { closeAsk(); return; }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAsk(); });
+
   app.addEventListener('click', function (e) {
     var item = e.target.closest('[data-item]');
     if (item) {
@@ -1731,7 +1796,8 @@ const LUNCHBOX_CONFIG = {
     if (rpb) {
       var pi = parseInt(rpb.getAttribute('data-repeatprev'), 10);
       if (pi >= 0 && order.boxes[pi] && order.boxes[pi].items.length && pi !== order.active) {
-        if (!order.boxes[order.active].items.length || window.confirm(T().repeatPrevConfirm)) duplicateBox(pi);
+        if (!order.boxes[order.active].items.length) duplicateBox(pi);
+        else ask({ body: T().repeatPrevConfirm, onOk: function () { duplicateBox(pi); } });
       }
       return;
     }
