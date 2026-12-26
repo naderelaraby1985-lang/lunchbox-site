@@ -851,3 +851,11 @@ section{ padding:30px 16px; }
   background:#FFF6E4; border:1.5px dashed #E7C9A6; color:#7A4E00;
   border-radius:14px; padding:12px 14px; font-size:13.5px; font-weight:800; text-align:center;
 }
+.inv-qc{ display:inline-flex; align-items:center; gap:6px; margin-inline-start:8px; }
+.inv-qc button{
+  width:26px; height:26px; border-radius:50%; border:1.5px solid var(--line);
+  background:#fff; color:var(--navy); font-size:14px; line-height:1; cursor:pointer; font-family:inherit;
+}
+.inv-qc b{ font-size:13px; min-width:14px; text-align:center; }
+.inv-qc .inv-rowdel{ color:var(--red); border-color:#F3C9C9; font-size:13px; }
+.inv-row{ flex-wrap:wrap; }

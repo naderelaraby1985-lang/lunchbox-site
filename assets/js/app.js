@@ -150,6 +150,7 @@ const LUNCHBOX_CONFIG = {
       backBoxes: 'ارجع للعلب',
       invEdit: 'تعديل العلبة',
       invRemove: 'الغاء العلبة',
+      addItems: 'أضف أصناف جديدة',
       invEmpty: 'مفيش أي علبة في الفاتورة — أضف علبة أو ابدأ اختيار الأصناف.',
       addBoxFromInv: 'أضف علبة جديدة',
       sentNote: 'اتبعت على واتساب — دي آخر نسخة من الفاتورة.',
@@ -353,6 +354,7 @@ const LUNCHBOX_CONFIG = {
       backBoxes: 'Back to the boxes',
       invEdit: 'Edit box',
       invRemove: 'Remove box',
+      addItems: 'Add new items',
       invEmpty: 'There is no box on the invoice — add one or start picking items.',
       addBoxFromInv: 'Add a new box',
       sentNote: 'Sent on WhatsApp — this is the latest version of the invoice.',
@@ -1060,7 +1062,7 @@ const LUNCHBOX_CONFIG = {
     var head = backLink(isPick || isSent || isCancel ? '#/welcome' : '#/menu', s.back) +
       '<h1 class="view-title">' + (isPick ? s.pickTitle : isSent ? s.sentTitle : isCancel ? s.cancelTitle : s.history) + '</h1>' +
       '<p class="view-sub">' + (isPick ? s.pickSub : isSent ? s.sentSub : isCancel ? s.cancelSub : s.historySub) + '</p>';
-    if (isPick) h = h.filter(function (o) { return !o.cancelled; });
+    /* في وضع الاختيار بنعرض كل الطلبات السابقة */
     if (isSent || isCancel) h = h.filter(function (o) { return !o.cancelled && isToday(o.at); });
 
     if (!h.length) {
@@ -1163,12 +1165,18 @@ const LUNCHBOX_CONFIG = {
 
     var boxes = order.boxes.map(function (b, i) {
       if (!b.items.length) return '';
-      var rows = b.items.map(function (e) {
+      var rows = b.items.map(function (e, j) {
         var it = ITEMS[e.id];
         var bits = entryBits(e);
-        return '<div class="inv-row"><span class="inv-name">' + nm(it) + (e.qty > 1 ? ' ×' + e.qty : '') +
+        return '<div class="inv-row"><span class="inv-name">' + nm(it) +
           (bits.length ? '<small>' + bits.join(' · ') + '</small>' : '') + '</span>' +
           '<span class="inv-kc">' + kcalText(entryKcal(e) * e.qty) + '</span>' +
+          '<span class="inv-qc">' +
+            '<button type="button" data-invqty="-1" data-b="' + i + '" data-j="' + j + '" aria-label="-">−</button>' +
+            '<b>' + e.qty + '</b>' +
+            '<button type="button" data-invqty="1" data-b="' + i + '" data-j="' + j + '" aria-label="+">+</button>' +
+            '<button type="button" class="inv-rowdel" data-invrowdel="1" data-b="' + i + '" data-j="' + j + '" aria-label="×">×</button>' +
+          '</span>' +
           '<span class="inv-price">' + money(entryPrice(e) * e.qty) + '</span></div>';
       }).join('');
       return '<div class="inv-box">' +
@@ -1225,6 +1233,7 @@ const LUNCHBOX_CONFIG = {
         '<div class="totline"><span>' + s.kcalAll + '</span><b>' + kcalText(allKcal()) + '</b></div>' +
         '<button type="button" class="btn btn-wa btn-block" id="orderBtn">' + btnLabel + '</button>' +
         (order.sent ? '<p class="edit-note">⏱ ' + s.editWindowNote + '</p>' : '') +
+        '<a class="tool tool-add" href="#/menu">+ ' + s.addItems + '</a>' +
         '<button type="button" class="tool tool-add" data-addbox="1">+ ' + s.addBox + '</button>' +
         '<div class="foot-links">' + histLink() + '</div>' +
       '</div></section>';
@@ -1546,13 +1555,26 @@ const LUNCHBOX_CONFIG = {
 
     /* كل إرسال بيتحفظ في الـ history — وإعادة إرسال نفس الطلب بتحدّث وقت آخر إرسال بس */
     var snap = null;
-    if (order.sent && order.sent.histId && !sentStale()) {
+    /* تعديل أوردر قديم: بنحدّث نفس الطلب في السجل (نفس رقم الطلب) */
+    if (order.amendId) {
+      var h0 = loadHistory();
+      for (var k = 0; k < h0.length; k++) {
+        if (h0[k].id === order.amendId) {
+          var s2 = snapshotOrder();
+          h0[k] = { id: order.amendId, at: Date.now(), boxes: s2.boxes, delivery: s2.delivery,
+                    payment: s2.payment, items: s2.items, total: s2.total, kcal: s2.kcal };
+          saveHistory(h0); snap = h0[k]; break;
+        }
+      }
+    }
+    if (!snap && order.sent && order.sent.histId && !sentStale()) {
       var h = loadHistory();
       for (var i = 0; i < h.length; i++) {
         if (h[i].id === order.sent.histId) { h[i].at = Date.now(); saveHistory(h); snap = h[i]; break; }
       }
     }
     if (!snap) snap = pushHistory();
+    delete order.amendId;
 
     var payNow = (order.payment && order.payment.method) || 'cash';
     order.sent = {
@@ -1621,7 +1643,7 @@ const LUNCHBOX_CONFIG = {
 
   function repeatOrder(id) {
     var s = T();
-    var amend = pickKind === 'sent';
+    var amend = pickKind === 'sent' || pickKind === 'pick';
     var h = loadHistory(), o = null;
     for (var i = 0; i < h.length; i++) if (h[i].id === id) o = h[i];
     if (!o) return;
@@ -1639,6 +1661,7 @@ const LUNCHBOX_CONFIG = {
     order.payment = { method: (o.payment && o.payment.method) || 'cash' };
     if (amend) {
       /* تعديل أوردر مرسل: بنحافظ على رابطه بالطلب الأصلي عشان إعادة الإرسال تحدّثه */
+      order.amendId = o.id;
       order.sent = {
         at: o.at, items: o.items, total: o.total, boxes: (o.boxes || []).length,
         method: o.delivery.method, time: o.delivery.time,
@@ -1648,7 +1671,7 @@ const LUNCHBOX_CONFIG = {
       delete order.sent;
     }
     save();
-    location.hash = amend ? '#/order' : '#/box';
+    location.hash = '#/order';
     toast(s.repeatDone);
   }
 
@@ -1740,6 +1763,31 @@ const LUNCHBOX_CONFIG = {
     if (e.target.closest('[data-histclear]')) { clearHistoryAll(); return; }
 
     if (e.target.closest('[data-addbox]')) { addBox(); return; }
+
+    var iq = e.target.closest('[data-invqty]');
+    if (iq) {
+      var bi = parseInt(iq.getAttribute('data-b'), 10), ji = parseInt(iq.getAttribute('data-j'), 10);
+      var dl = parseInt(iq.getAttribute('data-invqty'), 10);
+      var bx = order.boxes[bi];
+      if (bx && bx.items[ji]) {
+        bx.items[ji].qty = Math.max(1, (bx.items[ji].qty || 1) + dl);
+        save(); app.innerHTML = invoiceView(); renderChrome();
+      }
+      return;
+    }
+
+    var ird = e.target.closest('[data-invrowdel]');
+    if (ird) {
+      var rbi = parseInt(ird.getAttribute('data-b'), 10), rji = parseInt(ird.getAttribute('data-j'), 10);
+      var rbx = order.boxes[rbi];
+      if (rbx && rbx.items[rji]) {
+        rbx.items.splice(rji, 1);
+        save();
+        if (!allItems()) location.hash = '#/box';
+        else { app.innerHTML = invoiceView(); renderChrome(); }
+      }
+      return;
+    }
 
     var invEdit = e.target.closest('[data-invedit]');
     if (invEdit) {
