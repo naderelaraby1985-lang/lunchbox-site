@@ -12,7 +12,8 @@
    بالصيغة الدولية بدون + وبدون مسافات (مثال: 201234567890)
    ============================================================ */
 const LUNCHBOX_CONFIG = {
-  whatsapp: '201000000000',
+  whatsapp: '201026522031',        // رقم استلام الطلبات على واتساب (دولي بدون +)
+  payNumber: '01026522031',        // رقم الإنستاباي / المحفظة اللي العميل بيحوّل عليه
   businessAr: 'لانش بوكس',
   businessEn: 'LUNCH BOX'
 };
@@ -137,6 +138,52 @@ const LUNCHBOX_CONFIG = {
       waKcal: 'إجمالي السعرات',
       waSalad: 'سلطة',
       waSpoon: 'معاها ملعقة',
+      boxWord: 'العلبة',
+      ords: ['الأولى', 'التانية', 'التالتة', 'الرابعة', 'الخامسة', 'السادسة', 'السابعة', 'الثامنة', 'التاسعة', 'العاشرة'],
+      stepOf: function (i, n) { return (i + 1) + ' من ' + n; },
+      finishBox: function (name) { return 'انتهيت من ' + name; },
+      finishEmpty: 'العلبة دي فاضية — ضيف صنف الأول.',
+      boxReady: function (name) { return name + ' اتجهزت — دي اللي بعدها'; },
+      dupHint: 'العلبة اللي قبلها فيها أصناف — تحب تكررها؟',
+      dupBtn: function (name) { return 'كرر ' + name; },
+      dupDone: 'اتعملت نسخة من العلبة',
+      prevBox: 'السابق',
+      nextBox: 'التالي',
+      restart: 'ابدأ من جديد',
+      restartConfirm: 'هتمسح كل العلب اللي بتجهزها وترجع من الأول. طلباتك السابقة مش هتتأثر. تكمل؟',
+      restartDone: 'العلب اتمسحت — طلباتك السابقة زي ما هي',
+      history: 'طلباتك السابقة',
+      historyShort: 'الطلبات السابقة',
+      historySub: 'كل أوردر اتبعت على واتساب بيتحفظ هنا، لوحده عن العلب اللي بتجهزها.',
+      historyEmpty: 'لسه مفيش طلبات محفوظة. أول أوردر تبعت على واتساب هيظهر هنا.',
+      historyCount: function (n) { return n + ' طلب'; },
+      orderNo: function (n) { return 'طلب #' + n; },
+      boxesN: function (n) { return n + ' علبة'; },
+      itemsN: function (n) { return n + ' صنف'; },
+      repeat: 'كرر الطلب',
+      repeatConfirm: 'هيتم استبدال العلب اللي بتجهزها بالطلب ده. تكمل؟',
+      repeatDone: 'الطلب اتحمّل في العلب — تقدر تعدّل عليه',
+      delOrder: 'امسح',
+      delOrderConfirm: 'تمسح الطلب ده من الـ history؟',
+      delOrderDone: 'الطلب اتمسح',
+      clearHistory: 'امسح كل الطلبات',
+      clearHistoryConfirm: 'تمسح كل الطلبات المحفوظة؟ مش هينفع ترجعها.',
+      clearHistoryDone: 'الـ history اتمسح',
+      viewHistory: 'شوف طلباتك السابقة',
+      savedToHistory: 'الطلب اتحفظ في طلباتك السابقة.',
+      orderTotal: 'الإجمالي',
+      payTitle: 'الدفع',
+      payWallet: 'إنستاباي / محفظة موبايل',
+      payCash: 'كاش عند الاستلام',
+      payNumberLabel: 'الرقم',
+      payWalletNote: 'حوّل مبلغ الطلب على الرقم ده، وبعد التحويل ابعت صورة التحويل على نفس محادثة الواتساب اللي بعت عليها الطلب.',
+      payCashNote: 'تدفع كاش للمندوب عند التسليم — من غير أي رسوم زيادة.',
+      copyNum: 'انسخ الرقم',
+      copiedNum: 'الرقم اتنسخ',
+      waPay: 'الدفع',
+      waPayWallet: function (n) { return 'إنستاباي / محفظة موبايل على ' + n + ' — هبعت صورة التحويل هنا'; },
+      waPayCash: 'كاش عند الاستلام',
+
       footer: 'لانش بوكس — LUNCH BOX<br>علبة غداء المدرسة، بطعم البيت.',
       helpMsg: 'مرحبًا لانش بوكس 👋 عايز أستشير في اختيار علبة غداء.'
     },
@@ -251,6 +298,52 @@ const LUNCHBOX_CONFIG = {
       waKcal: 'Total calories',
       waSalad: 'salad',
       waSpoon: 'with a spoon',
+      boxWord: 'Box',
+      ords: ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'],
+      stepOf: function (i, n) { return (i + 1) + ' of ' + n; },
+      finishBox: function (name) { return 'Done with ' + name; },
+      finishEmpty: 'This box is empty — add an item first.',
+      boxReady: function (name) { return name + ' is done — here is the next one'; },
+      dupHint: 'The previous box has items — copy it?',
+      dupBtn: function (name) { return 'Copy ' + name; },
+      dupDone: 'A copy of the box was made',
+      prevBox: 'Previous',
+      nextBox: 'Next',
+      restart: 'Start over',
+      restartConfirm: 'This clears the boxes you are building and starts fresh. Your order history is not affected. Continue?',
+      restartDone: 'Boxes cleared — your history is untouched',
+      history: 'Your order history',
+      historyShort: 'Order history',
+      historySub: 'Every order sent on WhatsApp is kept here, separate from the boxes you are building.',
+      historyEmpty: 'No saved orders yet. The first order you send on WhatsApp shows up here.',
+      historyCount: function (n) { return n + (n === 1 ? ' order' : ' orders'); },
+      orderNo: function (n) { return 'Order #' + n; },
+      boxesN: function (n) { return n + (n === 1 ? ' box' : ' boxes'); },
+      itemsN: function (n) { return n + (n === 1 ? ' item' : ' items'); },
+      repeat: 'Repeat this order',
+      repeatConfirm: 'This replaces the boxes you are building with this order. Continue?',
+      repeatDone: 'The order was loaded into your boxes — you can edit it',
+      delOrder: 'Delete',
+      delOrderConfirm: 'Delete this order from the history?',
+      delOrderDone: 'Order deleted',
+      clearHistory: 'Clear all history',
+      clearHistoryConfirm: 'Delete every saved order? This cannot be undone.',
+      clearHistoryDone: 'History cleared',
+      viewHistory: 'See your order history',
+      savedToHistory: 'The order was saved in your history.',
+      orderTotal: 'Total',
+      payTitle: 'Payment',
+      payWallet: 'InstaPay / mobile wallet',
+      payCash: 'Cash on delivery',
+      payNumberLabel: 'Number',
+      payWalletNote: 'Transfer the order total to this number, then send the transfer receipt in the same WhatsApp thread as the order.',
+      payCashNote: 'Pay the driver in cash on delivery — no extra fees.',
+      copyNum: 'Copy number',
+      copiedNum: 'Number copied',
+      waPay: 'Payment',
+      waPayWallet: function (n) { return 'InstaPay / mobile wallet to ' + n + ' — I will send the receipt here'; },
+      waPayCash: 'Cash on delivery',
+
       footer: 'LUNCH BOX<br>School lunch, made at home.',
       helpMsg: 'Hello LUNCH BOX 👋 I would like some help choosing a lunch box.'
     }
@@ -360,6 +453,8 @@ const LUNCHBOX_CONFIG = {
     if (!o.boxes.length) o.boxes = [newBox()];
     o.active = Math.min(Math.max(0, o.active || 0), o.boxes.length - 1);
     o.delivery = o.delivery || { method: 'school', time: '07:30' };
+    o.payment = o.payment || { method: 'cash' };
+    if (o.sent && !o.sent.pay) o.sent.pay = 'cash';
     if (typeof o.active !== 'number') o.active = 0;
     return o;
   }
@@ -393,9 +488,29 @@ const LUNCHBOX_CONFIG = {
   }
   function waUrl(text) { return 'https://wa.me/' + LUNCHBOX_CONFIG.whatsapp + '?text=' + encodeURIComponent(text); }
   function methodLabelFor(m) { return m === 'school' ? T().mSchool : m === 'home' ? T().mHome : T().mWork; }
-  function boxName(i) { return T().boxTab + ' ' + (i + 1); }
+  function boxName(i) {
+    var o = T().ords[i];
+    return T().boxWord + ' ' + (o || (i + 1));
+  }
   function arrow() { return lang === 'ar' ? '›' : '‹'; }
   function backLink(href, label) { return '<a class="back" href="' + href + '">' + arrow() + ' ' + label + '</a>'; }
+  function copyText(txt) {
+    var done = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(txt); done = true; }
+    } catch (e) {}
+    if (!done) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e2) {}
+    }
+    toast(T().copiedNum);
+  }
+
   function clockText(ts) {
     var d = new Date(ts);
     var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
@@ -428,37 +543,48 @@ const LUNCHBOX_CONFIG = {
       '<section class="area"><h2>' + s.areaTitle + '</h2><p>' + s.areaText + '</p></section>' +
       '<section class="contact"><h2>' + s.contactTitle + '</h2><p>' + s.contactText + '</p>' +
         '<a class="btn btn-wa" href="' + waUrl(s.helpMsg) + '" target="_blank" rel="noopener">' + s.contactBtn + '</a>' +
-        '<p class="hours">' + s.hours + '</p></section>';
+        '<p class="hours">' + s.hours + '</p></section>' +
+      (loadHistory().length
+        ? '<section class="area"><h2>' + s.history + '</h2><p>' + s.historyCount(loadHistory().length) +
+          '</p><a class="btn btn-ghost" href="#/history">' + s.viewHistory + '</a></section>'
+        : '');
   }
 
-  /* ---------------- فهرس الأقسام: ٧ يمين و٧ شمال ---------------- */
+  /* ---------------- فهرس الأقسام: المهم فوق يمين والباقي شمال ---------------- */
+  function sectionCard(c, featured) {
+    var s = T();
+    var thumbs, meta;
+    if (c.readyBoxes) {
+      thumbs = READY_BOXES.slice(0, featured ? 3 : 1).map(function (rb) { return img(ITEMS[rb.items[0].id], 'thumb'); }).join('');
+      meta = '<small>' + READY_BOXES.length + ' ' + (lang === 'en' ? 'ready boxes' : 'علبة جاهزة') + '</small>';
+    } else {
+      var items = catItems(c);
+      thumbs = items.slice(0, featured ? 3 : 1).map(function (it) { return img(ITEMS[it.id], 'thumb'); }).join('');
+      if (c.branchNav) {
+        meta = '<small>' + c.groups.map(gn).join(' · ') + '</small>';
+      } else {
+        var min = Math.min.apply(null, items.map(function (it) { return priceOf(it.id); }));
+        meta = '<small>' + s.itemsCount(items.length) + ' · ' + s.priceFrom(moneyNum(min)) + '</small>';
+      }
+    }
+    return '<a class="sec-card ' + (featured ? 'feat' : 'row') + '" href="#/s/' + c.id + '">' +
+      '<div class="sec-thumbs">' + thumbs + '</div>' +
+      '<div class="sec-meta"><b>' + (lang === 'en' ? c.en : c.name) + '</b>' + meta + '</div>' +
+      '</a>';
+  }
+
   function menuView() {
     var s = T();
-    var cards = CATEGORIES.map(function (c) {
-      var thumbs, meta;
-      if (c.readyBoxes) {
-        thumbs = READY_BOXES.slice(0, 3).map(function (rb) { return img(ITEMS[rb.items[0].id], 'thumb'); }).join('');
-        meta = '<small>' + READY_BOXES.length + ' ' + (lang === 'en' ? 'ready boxes' : 'علبة جاهزة') + '</small>';
-      } else {
-        var items = catItems(c);
-        thumbs = items.slice(0, 3).map(function (it) { return img(ITEMS[it.id], 'thumb'); }).join('');
-        if (c.branchNav) {
-          meta = '<small>' + c.groups.map(gn).join(' · ') + '</small>';
-        } else {
-          var min = Math.min.apply(null, items.map(function (it) { return priceOf(it.id); }));
-          meta = '<small>' + s.itemsCount(items.length) + ' · ' + s.priceFrom(moneyNum(min)) + '</small>';
-        }
-      }
-      return '<a class="sec-card compact" href="#/s/' + c.id + '">' +
-        '<div class="sec-thumbs">' + thumbs + '</div>' +
-        '<div class="sec-meta"><b>' + (lang === 'en' ? c.en : c.name) + '</b>' + meta + '</div>' +
-        '</a>';
-    }).join('');
+    var right = CATEGORIES.slice(0, INDEX_RIGHT_COUNT);
+    var left = CATEGORIES.slice(INDEX_RIGHT_COUNT);
     return '<section class="view">' +
       backLink('#/', lang === 'ar' ? 'الرئيسية' : 'Home') +
       '<h1 class="view-title">' + s.menuTitle + '</h1>' +
       '<p class="view-sub">' + s.menuSub + '</p>' +
-      '<div class="index-grid">' + cards + '</div></section>';
+      '<div class="index-cols">' +
+        '<div class="index-col">' + right.map(function (c) { return sectionCard(c, true); }).join('') + '</div>' +
+        '<div class="index-col">' + left.map(function (c) { return sectionCard(c, false); }).join('') + '</div>' +
+      '</div></section>';
   }
 
   /* ---------------- فروع القسم (اللحوم / العصائر) ---------------- */
@@ -558,13 +684,16 @@ const LUNCHBOX_CONFIG = {
       '<div class="ready-list">' + cards + '</div></section>';
   }
 
-  /* ---------------- العلب ---------------- */
-  function boxTabs() {
-    var s = T();
-    return '<div class="boxtabs">' + order.boxes.map(function (b, i) {
-      return '<button type="button" class="btab' + (i === order.active ? ' on' : '') + '" data-box="' + i + '">' +
-        boxName(i) + ' <span class="btab-n">' + boxItems(b) + '</span></button>';
-    }).join('') + '<button type="button" class="btab add" data-addbox="1">+ ' + s.boxTab + '</button></div>';
+  /* ---------------- العلب: خطوة بخطوة ---------------- */
+  function histLink() { return '<a href="#/history">' + T().historyShort + '</a>'; }
+
+  function boxStepper() {
+    var s = T(), n = order.boxes.length, i = order.active;
+    return '<div class="stepper">' +
+      '<button type="button" class="stepnav" data-boxnav="-1"' + (i === 0 ? ' disabled' : '') + ' aria-label="' + s.prevBox + '">' + (lang === 'ar' ? '›' : '‹') + '</button>' +
+      '<div class="stepinfo"><b>' + boxName(i) + '</b><small>' + s.stepOf(i, n) + '</small></div>' +
+      '<button type="button" class="stepnav" data-boxnav="1"' + (i >= n - 1 ? ' disabled' : '') + ' aria-label="' + s.nextBox + '">' + (lang === 'ar' ? '‹' : '›') + '</button>' +
+      '</div>';
   }
 
   function boxRow(e, i) {
@@ -588,27 +717,37 @@ const LUNCHBOX_CONFIG = {
   function boxView() {
     var s = T();
     var b = activeBox();
+    var n = order.boxes.length;
+    var idx = order.active;
     var clip = null;
     try { clip = JSON.parse(localStorage.getItem(CLIP_KEY) || 'null'); } catch (e) {}
+
     var head = backLink('#/menu', s.back) +
       '<h1 class="view-title">' + s.boxTitle + '</h1>' +
-      '<p class="view-sub">' + s.boxSub + '</p>' + boxTabs();
+      '<p class="view-sub">' + s.boxSub + '</p>';
 
     if (!allItems()) {
       return '<section class="view">' + head +
-        '<div class="empty"><p>' + s.emptyAll + '</p><a class="btn btn-red" href="#/menu">' + s.emptyCta + '</a></div></section>';
+        '<div class="empty"><p>' + s.emptyAll + '</p><a class="btn btn-red" href="#/menu">' + s.emptyCta + '</a>' +
+        '<div class="foot-links">' + histLink() + '</div></div></section>';
+    }
+
+    var dup = '';
+    if (!b.items.length && idx > 0 && order.boxes[idx - 1] && order.boxes[idx - 1].items.length) {
+      dup = '<div class="duphint"><span>' + s.dupHint + '</span>' +
+        '<button type="button" class="tool" data-dup="' + (idx - 1) + '">⧉ ' + s.dupBtn(boxName(idx - 1)) + '</button></div>';
     }
 
     var panel = '<div class="box-panel">' +
       '<div class="box-head">' +
-        '<b>' + boxName(order.active) + '</b>' +
+        '<b>' + boxName(idx) + '</b>' +
         '<span class="box-head-n">' + s.boxItems(boxItems(b)) + '</span>' +
       '</div>' +
       '<div class="box-tools">' +
         '<div class="qtywrap"><small>' + s.sameQty + '</small>' +
           '<div class="qty"><button type="button" data-bqty="-1" aria-label="-">−</button><span>' + b.qty + '</span>' +
           '<button type="button" data-bqty="1" aria-label="+">+</button></div></div>' +
-        '<button type="button" class="tool" data-copy="1">⧉ ' + s.copyBox + '</button>' +
+        (b.items.length ? '<button type="button" class="tool" data-copy="1">⧉ ' + s.copyBox + '</button>' : '') +
         (clip && clip.length ? '<button type="button" class="tool" data-paste="1">📋 ' + s.pasteBox + '</button>' : '') +
       '</div>' +
       (b.items.length ? '<div class="box-list">' + b.items.map(boxRow).join('') + '</div>'
@@ -617,17 +756,99 @@ const LUNCHBOX_CONFIG = {
         '<span>' + s.boxKcal + '</span><b>' + kcalText(boxKcal(b)) + '</b></div>' +
       '<div class="box-actions">' +
         (b.items.length ? '<button type="button" class="linkbtn" data-clearbox="1">' + s.clearBox + '</button>' : '') +
-        (order.boxes.length > 1 ? '<button type="button" class="linkbtn danger" data-delbox="1">' + s.deleteBox + '</button>' : '') +
+        (n > 1 ? '<button type="button" class="linkbtn danger" data-delbox="1">' + s.deleteBox + '</button>' : '') +
       '</div></div>';
 
-    var totals = '<div class="order-card">' +
-      '<div class="totline"><span>' + s.subtotal + '</span><b>' + money(allTotal()) + '</b></div>' +
-      '<div class="totline"><span>' + s.kcalAll + '</span><b>' + kcalText(allKcal()) + '</b></div>' +
-      '<a class="btn btn-red btn-block" href="#/order">' + s.goOrder + '</a>' +
-      '<button type="button" class="tool tool-add" data-addbox="1">+ ' + s.addBox + '</button>' +
-      '</div>';
+    var links = '<div class="foot-links"><a href="#/order">' + s.invoiceTitle + ' · ' + money(allTotal()) + '</a>' + histLink() +
+      '<button type="button" class="danger" data-restart="1">' + s.restart + '</button></div>';
 
-    return '<section class="view">' + head + panel + totals + '</section>';
+    return '<section class="view">' + head + boxStepper() + dup + panel + links + '</section>';
+  }
+
+  /* ---------------- تاريخ الطلبات ---------------- */
+  var HKEY = 'lunchbox_history_v4';
+
+  function loadHistory() {
+    try { var h = JSON.parse(localStorage.getItem(HKEY) || '[]'); return Array.isArray(h) ? h : []; } catch (e) { return []; }
+  }
+  function saveHistory(h) { try { localStorage.setItem(HKEY, JSON.stringify(h.slice(0, 60))); } catch (e) {} }
+
+  function snapshotOrder() {
+    return {
+      id: 'o' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+      at: Date.now(),
+      boxes: order.boxes.filter(function (b) { return b.items.length; }).map(function (b) {
+        return {
+          qty: b.qty || 1,
+          items: b.items.map(function (e) { return { id: e.id, wrap: e.wrap || '', salad: e.salad || '', qty: e.qty || 1 }; })
+        };
+      }),
+      delivery: { method: order.delivery.method, time: order.delivery.time },
+      payment: { method: (order.payment && order.payment.method) || 'cash' },
+      items: allItems(), total: grandTotal(), kcal: allKcal()
+    };
+  }
+  function pushHistory() {
+    var h = loadHistory();
+    var snap = snapshotOrder();
+    h.unshift(snap);
+    saveHistory(h);
+    return snap;
+  }
+
+  function dateText(ts) {
+    var d = new Date(ts);
+    var days = lang === 'ar' ? ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت']
+                             : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var months = lang === 'ar' ? ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+                               : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var hh = ('0' + d.getHours()).slice(-2), mm = ('0' + d.getMinutes()).slice(-2);
+    return days[d.getDay()] + ' ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ' — ' + hh + ':' + mm;
+  }
+
+  function historyView() {
+    var s = T();
+    var h = loadHistory();
+    var head = backLink('#/menu', s.back) +
+      '<h1 class="view-title">' + s.history + '</h1>' +
+      '<p class="view-sub">' + s.historySub + '</p>';
+
+    if (!h.length) {
+      return '<section class="view">' + head +
+        '<div class="hist-empty">' + s.historyEmpty + '</div>' +
+        '<div class="foot-links"><a href="#/menu">' + s.emptyCta + '</a></div></section>';
+    }
+
+    var top = '<div class="hist-top"><span class="hist-date">' + s.historyCount(h.length) + '</span>' +
+      '<button type="button" class="linkbtn danger" data-histclear="1">' + s.clearHistory + '</button></div>';
+
+    var cards = h.map(function (o, oi) {
+      var boxes = (o.boxes || []).map(function (b, bi) {
+        var rows = (b.items || []).map(function (e) {
+          var it = ITEMS[e.id];
+          if (!it) return '';
+          var bits = entryBits(e);
+          return '<li><span>' + nm(it) + (e.qty > 1 ? ' ×' + e.qty : '') +
+            (bits.length ? ' <i style="font-style:normal;color:#9AA0B0">' + bits.join(' · ') + '</i>' : '') + '</span>' +
+            '<span class="hist-price">' + money(entryPrice(e) * e.qty) + '</span></li>';
+        }).join('');
+        return '<div class="hist-box"><b>' + boxName(bi) + '</b><ul>' + rows + '</ul></div>';
+      }).join('');
+      return '<div class="hist-card">' +
+        '<div class="hist-head"><b>' + s.orderNo(h.length - oi) + '</b>' +
+          '<span class="hist-date">' + dateText(o.at) + '</span>' +
+          '<span class="hist-total">' + money(o.total) + '</span></div>' +
+        '<div class="hist-meta">' + s.boxesN((o.boxes || []).length) + ' · ' + s.itemsN(o.items) + ' · ' +
+          methodLabelFor(o.delivery.method) + ' ' + o.delivery.time + ' · ' +
+          ((o.payment && o.payment.method === 'wallet') ? s.payWallet : s.payCash) + ' · ' + kcalText(o.kcal) + '</div>' +
+        '<div class="hist-boxes">' + boxes + '</div>' +
+        '<div class="hist-actions">' +
+          '<button type="button" class="tool primary" data-histrepeat="' + o.id + '">↺ ' + s.repeat + '</button>' +
+          '<button type="button" class="tool danger" data-histdel="' + o.id + '">' + s.delOrder + '</button>' +
+        '</div></div>';
+    }).join('');
+
+    return '<section class="view">' + head + top + cards + '</section>';
   }
 
   /* ---------------- الفاتورة ---------------- */
@@ -635,7 +856,8 @@ const LUNCHBOX_CONFIG = {
     if (!order.sent) return false;
     var d = order.delivery;
     return order.sent.total !== grandTotal() || order.sent.items !== allItems() ||
-      order.sent.method !== d.method || order.sent.time !== d.time;
+      order.sent.method !== d.method || order.sent.time !== d.time ||
+      order.sent.pay !== ((order.payment && order.payment.method) || 'cash');
   }
 
   function invoiceView() {
@@ -655,7 +877,8 @@ const LUNCHBOX_CONFIG = {
       banner = '<div class="sentbar' + (stale ? ' warn' : '') + '">' +
         '<span class="sb-ico">' + (stale ? '⚠' : '✓') + '</span>' +
         '<span>' + (stale ? s.sentChanged : s.sentNote) +
-        '<small>' + s.sentAt(clockText(order.sent.at)) + '</small></span></div>';
+        '<small>' + s.sentAt(clockText(order.sent.at)) + '</small>' +
+        '<small>' + s.savedToHistory + ' <a href="#/history">' + s.viewHistory + '</a></small></span></div>';
     }
 
     var methods = ['school', 'home', 'work'].map(function (m) {
@@ -666,6 +889,7 @@ const LUNCHBOX_CONFIG = {
     }).join('');
 
     var boxes = order.boxes.map(function (b, i) {
+      if (!b.items.length) return '';
       var rows = b.items.map(function (e) {
         var it = ITEMS[e.id];
         var bits = entryBits(e);
@@ -689,6 +913,21 @@ const LUNCHBOX_CONFIG = {
         '</div>';
     }).join('');
 
+    var payM = (order.payment && order.payment.method === 'wallet') ? 'wallet' : 'cash';
+    var payBlock = '<div class="delivery">' +
+      '<h3>' + s.payTitle + '</h3>' +
+      '<div class="mchips">' +
+        '<button type="button" class="mchip' + (payM === 'wallet' ? ' on' : '') + '" data-pay="wallet">' + s.payWallet + '</button>' +
+        '<button type="button" class="mchip' + (payM === 'cash' ? ' on' : '') + '" data-pay="cash">' + s.payCash + '</button>' +
+      '</div>' +
+      (payM === 'wallet'
+        ? '<div class="payrow"><span class="pay-lbl">' + s.payNumberLabel + '</span>' +
+            '<b class="pay-num" id="payNum">' + LUNCHBOX_CONFIG.payNumber + '</b>' +
+            '<button type="button" class="tool" data-copynum="1">⧉ ' + s.copyNum + '</button></div>' +
+            '<p class="note">' + s.payWalletNote + '</p>'
+        : '<p class="note">' + s.payCashNote + '</p>') +
+      '</div>';
+
     var feeNow = fee();
     var btnLabel = (order.sent && sentStale()) ? s.resendBtn : s.orderBtn;
     return '<section class="view">' +
@@ -704,6 +943,7 @@ const LUNCHBOX_CONFIG = {
         '<p class="note">' + (d.method === 'school' ? (feeNow ? s.schoolPaidNote : s.schoolFreeNote) : s.schoolFreeNote) + '</p>' +
         '<p class="note area-note">' + s.areaTitle + ': ' + (lang === 'en' ? DELIVERY.areaEn : DELIVERY.areaAr) + '</p>' +
       '</div>' +
+      payBlock +
       boxes +
       '<div class="totals">' +
         '<div class="totline"><span>' + s.subtotal + '</span><b>' + money(allTotal()) + '</b></div>' +
@@ -712,6 +952,7 @@ const LUNCHBOX_CONFIG = {
         '<div class="totline"><span>' + s.kcalAll + '</span><b>' + kcalText(allKcal()) + '</b></div>' +
         '<button type="button" class="btn btn-wa btn-block" id="orderBtn">' + btnLabel + '</button>' +
         '<button type="button" class="tool tool-add" data-addbox="1">+ ' + s.addBox + '</button>' +
+        '<div class="foot-links">' + histLink() + '<button type="button" class="danger" data-restart="1">' + s.restart + '</button></div>' +
       '</div></section>';
   }
 
@@ -882,6 +1123,9 @@ const LUNCHBOX_CONFIG = {
     lines.push(s.waSubtotal + ': ' + money(allTotal()));
     lines.push(s.waDelivery + ': ' + methodLabelFor(order.delivery.method) + ' — ' + (fee() ? money(fee()) : s.free));
     lines.push(s.waTime + ': ' + order.delivery.time);
+    lines.push(s.waPay + ': ' + (order.payment && order.payment.method === 'wallet'
+      ? s.waPayWallet(LUNCHBOX_CONFIG.payNumber)
+      : s.waPayCash));
     lines.push(s.waTotal + ': ' + money(grandTotal()));
     lines.push(s.waKcal + ': ' + kcalText(allKcal()));
     lines.push('');
@@ -903,13 +1147,14 @@ const LUNCHBOX_CONFIG = {
     if (p[0] === 's') return 'section';
     if (p[0] === 'box') return 'box';
     if (p[0] === 'order') return 'order';
+    if (p[0] === 'history') return 'history';
     if (p[0] === 'menu') return 'menu';
     return 'home';
   }
 
   function renderChrome() {
     var s = T(), n = allItems(), boxes = order.boxes.filter(function (b) { return b.items.length; }).length;
-    $('#topCount').textContent = n;
+    $('#topCount').textContent = boxes;
     $('#boxBtnLabel').textContent = s.boxBtn;
     $('#brandName').textContent = lang === 'en' ? 'LUNCH BOX' : 'لانش بوكس';
     $('#brandSub').textContent = lang === 'en' ? 'لانش بوكس' : 'LUNCH BOX';
@@ -924,6 +1169,10 @@ const LUNCHBOX_CONFIG = {
     var btn = $('#stickyBtn');
     if (rn === 'order') {
       btn.textContent = s.orderBtn; btn.className = 'btn btn-wa'; btn.disabled = !n;
+    } else if (rn === 'box') {
+      var ab = activeBox();
+      btn.textContent = !n ? s.ctaStart : (ab.items.length ? s.finishBox(boxName(order.active)) : s.goOrder);
+      btn.className = 'btn btn-red'; btn.disabled = false;
     } else {
       btn.textContent = n ? s.goOrder : s.ctaStart;
       btn.className = 'btn btn-red'; btn.disabled = false;
@@ -946,6 +1195,7 @@ const LUNCHBOX_CONFIG = {
     else if (p[0] === 'menu') app.innerHTML = menuView();
     else if (p[0] === 'box') app.innerHTML = boxView();
     else if (p[0] === 'order') app.innerHTML = invoiceView();
+    else if (p[0] === 'history') app.innerHTML = historyView();
     else app.innerHTML = homeView();
   }
 
@@ -974,11 +1224,112 @@ const LUNCHBOX_CONFIG = {
     if (!allItems()) return;
     var text = orderText();
     window.open(waUrl(text), '_blank');
-    order.sent = { at: Date.now(), items: allItems(), total: grandTotal(), method: order.delivery.method, time: order.delivery.time };
+
+    /* كل إرسال بيتحفظ في الـ history — وإعادة إرسال نفس الطلب بتحدّث وقت آخر إرسال بس */
+    var snap = null;
+    if (order.sent && order.sent.histId && !sentStale()) {
+      var h = loadHistory();
+      for (var i = 0; i < h.length; i++) {
+        if (h[i].id === order.sent.histId) { h[i].at = Date.now(); saveHistory(h); snap = h[i]; break; }
+      }
+    }
+    if (!snap) snap = pushHistory();
+
+    order.sent = {
+      at: snap.at, items: snap.items, total: snap.total,
+      method: order.delivery.method, time: order.delivery.time,
+      pay: (order.payment && order.payment.method) || 'cash', histId: snap.id
+    };
     save();
     app.innerHTML = invoiceView();
     renderChrome();
     window.scrollTo(0, 0);
+  }
+
+  /* ---------------- خطوات العلبة: انتهيت / كرر / ابدأ من جديد ---------------- */
+  function finishBox() {
+    var s = T(), b = activeBox(), idx = order.active, n = order.boxes.length;
+    if (!b.items.length) {
+      if (n > 1) { order.boxes.splice(idx, 1); order.active = Math.min(idx, order.boxes.length - 1); save(); }
+      location.hash = '#/order';
+      return;
+    }
+    if (idx < n - 1) {
+      order.active = idx + 1;
+      save(); app.innerHTML = boxView(); renderChrome();
+      toast(s.boxReady(boxName(idx)));
+      return;
+    }
+    if (n === 1) {
+      order.boxes.push(newBox());
+      order.active = 1;
+      save(); app.innerHTML = boxView(); renderChrome();
+      toast(s.boxReady(boxName(idx)));
+      return;
+    }
+    location.hash = '#/order';
+  }
+
+  function duplicateBox(from) {
+    var src = order.boxes[from];
+    if (!src) return;
+    var b = activeBox();
+    b.items = src.items.map(function (e) { return { id: e.id, wrap: e.wrap || '', salad: e.salad || '', qty: e.qty || 1 }; });
+    save(); app.innerHTML = boxView(); renderChrome();
+    toast(T().dupDone);
+  }
+
+  function restartOrder() {
+    var s = T();
+    if (!window.confirm(s.restartConfirm)) return;
+    order.boxes = [newBox()];
+    order.active = 0;
+    order.delivery = { method: 'school', time: '07:30' };
+    order.payment = { method: 'cash' };
+    delete order.sent;
+    save();
+    if (routeName() === 'box') { app.innerHTML = boxView(); renderChrome(); }
+    else location.hash = '#/box';
+    toast(s.restartDone);
+  }
+
+  function repeatOrder(id) {
+    var s = T();
+    var h = loadHistory(), o = null;
+    for (var i = 0; i < h.length; i++) if (h[i].id === id) o = h[i];
+    if (!o) return;
+    if (allItems() && !window.confirm(s.repeatConfirm)) return;
+    order.boxes = (o.boxes || []).map(function (b) {
+      return {
+        id: uid(), qty: b.qty || 1,
+        items: (b.items || []).filter(function (e) { return ITEMS[e.id]; })
+          .map(function (e) { return { id: e.id, wrap: e.wrap || '', salad: e.salad || '', qty: e.qty || 1 }; })
+      };
+    });
+    if (!order.boxes.length) order.boxes = [newBox()];
+    order.active = 0;
+    order.delivery = { method: o.delivery.method, time: o.delivery.time };
+    order.payment = { method: (o.payment && o.payment.method) || 'cash' };
+    delete order.sent;
+    save();
+    location.hash = '#/box';
+    toast(s.repeatDone);
+  }
+
+  function deleteHistoryEntry(id) {
+    var s = T();
+    if (!window.confirm(s.delOrderConfirm)) return;
+    saveHistory(loadHistory().filter(function (o) { return o.id !== id; }));
+    app.innerHTML = historyView();
+    toast(s.delOrderDone);
+  }
+
+  function clearHistoryAll() {
+    var s = T();
+    if (!window.confirm(s.clearHistoryConfirm)) return;
+    saveHistory([]);
+    app.innerHTML = historyView();
+    toast(s.clearHistoryDone);
   }
 
   /* ---------------- الأحداث ---------------- */
@@ -996,8 +1347,27 @@ const LUNCHBOX_CONFIG = {
     var ready = e.target.closest('[data-ready]');
     if (ready) { openReadyBox(ready.getAttribute('data-ready')); return; }
 
-    var tab = e.target.closest('[data-box]');
-    if (tab) { order.active = parseInt(tab.getAttribute('data-box'), 10); save(); app.innerHTML = boxView(); renderChrome(); return; }
+    if (e.target.closest('[data-finish]')) { finishBox(); return; }
+
+    var bn = e.target.closest('[data-boxnav]');
+    if (bn) {
+      var dir = parseInt(bn.getAttribute('data-boxnav'), 10);
+      order.active = Math.max(0, Math.min(order.boxes.length - 1, order.active + dir));
+      save(); app.innerHTML = boxView(); renderChrome(); return;
+    }
+
+    var dupBtn = e.target.closest('[data-dup]');
+    if (dupBtn) { duplicateBox(parseInt(dupBtn.getAttribute('data-dup'), 10)); return; }
+
+    if (e.target.closest('[data-restart]')) { restartOrder(); return; }
+
+    var hr = e.target.closest('[data-histrepeat]');
+    if (hr) { repeatOrder(hr.getAttribute('data-histrepeat')); return; }
+
+    var hd = e.target.closest('[data-histdel]');
+    if (hd) { deleteHistoryEntry(hd.getAttribute('data-histdel')); return; }
+
+    if (e.target.closest('[data-histclear]')) { clearHistoryAll(); return; }
 
     if (e.target.closest('[data-addbox]')) { addBox(); return; }
 
@@ -1064,6 +1434,13 @@ const LUNCHBOX_CONFIG = {
       order.active = Math.min(order.active, order.boxes.length - 1);
       save(); app.innerHTML = boxView(); renderChrome(); return;
     }
+    var payBtn = e.target.closest('[data-pay]');
+    if (payBtn) {
+      order.payment = { method: payBtn.getAttribute('data-pay') };
+      save(); app.innerHTML = invoiceView(); renderChrome(); return;
+    }
+    if (e.target.closest('[data-copynum]')) { copyText(LUNCHBOX_CONFIG.payNumber); return; }
+
     var m = e.target.closest('[data-method]');
     if (m) {
       order.delivery.method = m.getAttribute('data-method');
@@ -1098,8 +1475,10 @@ const LUNCHBOX_CONFIG = {
   });
 
   $('#stickyBtn').addEventListener('click', function () {
-    if (routeName() === 'order') { if (allItems()) sendOrder(); }
-    else location.hash = allItems() ? '#/order' : '#/menu';
+    var rn = routeName();
+    if (rn === 'order') { if (allItems()) sendOrder(); return; }
+    if (rn === 'box') { if (!allItems()) { location.hash = '#/menu'; return; } finishBox(); return; }
+    location.hash = allItems() ? '#/order' : '#/menu';
   });
 
   window.addEventListener('hashchange', function () { route(false); });

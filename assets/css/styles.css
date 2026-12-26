@@ -632,3 +632,95 @@ section{ padding:30px 16px; }
 .qty span{ min-width:14px; font-size:12.5px; }
 .rm{ width:22px; height:22px; font-size:13px; }
 .wopt-sp img, .item-spoon img{ width:15px; height:15px; }
+
+/* ============================================================
+   v4 — فهرس عمودين (المهم يمين)، خطوة بخطوة للعلب،
+   restart، وتاريخ الطلبات
+   ============================================================ */
+
+/* ---------- فهرس الأقسام: عمود مهم يمين + عمود باقي شمال ---------- */
+.index-cols{ display:grid; grid-template-columns:1fr 1fr; gap:8px; align-items:start; }
+.index-col{ display:grid; gap:8px; align-content:start; }
+.sec-card.feat{
+  flex-direction:column; align-items:stretch; gap:6px;
+  padding:8px; border-radius:16px;
+}
+.sec-card.feat .sec-thumbs{ width:100%; height:52px; border-radius:11px; }
+.sec-card.feat .sec-meta b{ font-size:13px; line-height:1.35; }
+.sec-card.feat .sec-meta small{ font-size:10px; line-height:1.4; }
+.sec-card.feat .sec-go{ display:none; }
+.sec-card.row{
+  gap:8px; padding:7px 8px; border-radius:14px; align-items:center;
+}
+.sec-card.row .sec-thumbs{
+  width:34px; height:34px; padding:2px; border-radius:10px; flex:0 0 auto;
+}
+.sec-card.row .sec-thumbs .thumb{ width:100%; height:100%; }
+.sec-card.row .sec-thumbs .thumb + .thumb{ display:none; }
+.sec-card.row .sec-meta b{ font-size:11.5px; line-height:1.3; }
+.sec-card.row .sec-meta small{ font-size:9.5px; line-height:1.35; }
+.sec-card.row .sec-go{ display:none; }
+
+/* ---------- العلب: خطوة بخطوة ---------- */
+.stepper{
+  display:flex; align-items:center; gap:8px;
+  background:#fff; border:1.5px solid var(--line); border-radius:999px;
+  padding:6px 8px; margin-bottom:12px;
+}
+.stepnav{
+  width:34px; height:34px; border-radius:50%; border:1.5px solid var(--line);
+  background:#fff; color:var(--navy); font-size:18px; font-weight:800; line-height:1;
+  cursor:pointer; font-family:inherit; flex:0 0 auto;
+}
+.stepnav[disabled]{ opacity:.35; cursor:default; }
+.stepinfo{ flex:1 1 auto; text-align:center; line-height:1.25; }
+.stepinfo b{ font-size:15px; display:block; }
+.stepinfo small{ font-size:11px; color:var(--muted); }
+.duphint{
+  display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  background:#FFF6E4; border:1px dashed #E7C9A6; border-radius:14px;
+  padding:8px 10px; margin-bottom:10px; font-size:12px; font-weight:700; color:#7A4E00;
+}
+.duphint .tool{ margin-inline-start:auto; border-color:#E7C9A6; }
+.finish{ margin-top:14px; }
+.foot-links{ display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:14px; }
+.foot-links a, .foot-links button{
+  background:none; border:0; color:var(--navy-soft); font-family:inherit;
+  font-size:12.5px; font-weight:700; text-decoration:underline; cursor:pointer; padding:4px 2px;
+}
+.foot-links .danger{ color:var(--red); }
+
+/* ---------- تاريخ الطلبات ---------- */
+.hist-card{ background:#fff; border:1.5px solid var(--line); border-radius:var(--radius); padding:12px 14px; margin-bottom:10px; }
+.hist-head{ display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.hist-head b{ font-size:15px; }
+.hist-date{ font-size:11.5px; color:var(--muted); }
+.hist-total{ margin-inline-start:auto; font-size:14px; font-weight:800; color:var(--red); }
+.hist-meta{ font-size:12px; color:var(--navy-soft); margin-top:2px; }
+.hist-boxes{ margin-top:8px; display:grid; gap:6px; }
+.hist-box{ background:var(--cream); border:1px solid var(--line); border-radius:12px; padding:7px 10px; font-size:12px; }
+.hist-box b{ font-size:12.5px; }
+.hist-box ul{ list-style:none; margin:3px 0 0; padding:0; }
+.hist-box li{ font-size:11.5px; color:var(--navy-soft); display:flex; justify-content:space-between; gap:8px; padding:1px 0; }
+.hist-actions{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.hist-actions .tool{ flex:0 0 auto; }
+.hist-actions .tool.primary{ background:var(--navy); border-color:var(--navy); color:#fff; }
+.hist-actions .tool.danger{ color:var(--red); border-color:#F3C9C9; }
+.hist-empty{ text-align:center; background:#fff; border:1px dashed var(--line); border-radius:var(--radius); padding:26px 16px; color:var(--muted); font-size:13.5px; }
+.hist-top{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; }
+.hist-top .linkbtn{ font-size:12px; }
+
+/* ---------- الدفع في الفاتورة ---------- */
+.payrow{
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  background:var(--cream); border:1.5px dashed var(--line); border-radius:14px;
+  padding:10px 12px; margin-top:4px;
+}
+.pay-lbl{ font-size:12px; color:var(--muted); font-weight:700; }
+.pay-num{
+  font-size:19px; font-weight:800; color:var(--navy); letter-spacing:.5px;
+  direction:ltr; unicode-bidi:embed; font-variant-numeric:tabular-nums;
+}
+.payrow .tool{ margin-inline-start:auto; }
+.hist-box li .hist-price{ flex:0 0 auto; white-space:nowrap; font-weight:800; color:var(--navy); }
+.hist-box li > span:first-child{ flex:1 1 auto; min-width:0; }

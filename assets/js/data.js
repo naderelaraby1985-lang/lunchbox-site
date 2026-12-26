@@ -116,12 +116,9 @@ const PRICING = {
   'fruit-salad':       { price: 20, kcal: 120 },
 
   /* ---- العصائر الفريش ---- */
-  'juice-banana-milk':    { price: 20, kcal: 180 },
   'juice-orange':         { price: 15, kcal: 120 },
-  'juice-strawberry-milk':{ price: 20, kcal: 170 },
-  'juice-date-milk':      { price: 20, kcal: 170 },
-  'juice-guava-milk':     { price: 18, kcal: 160 },
   'juice-lemon':          { price: 12, kcal: 90  },
+  'juice-mango':          { price: 18, kcal: 130 },
 
   /* ---- العصائر المعلبة ---- */
   'can-apple':         { price: 12, kcal: 110 },
@@ -234,6 +231,10 @@ const SALAD_ADD = {
    عدّل الترتيب من السطر ده بس. */
 const SECTION_ORDER = ['meat', 'cheese', 'sides', 'pizza', 'bakery', 'dairy', 'fruits',
                        'juices', 'salads', 'sweets', 'water', 'bread', 'ready', 'readybox'];
+
+/* عدد الأقسام المهمة اللي تاخد العمود اليمين (٤ صفوف)، والباقي بيكمّل
+   في العمود الشمال كصفوف تالية. غيّر الرقم ده لو عايز ٧/٧ أو أي تقسيم. */
+const INDEX_RIGHT_COUNT = 4;
 /* التوصيل — الرسوم زي ما نادر حددها */
 const DELIVERY = {
   fee: 20,                 // جنيه — للمنزل أو العمل
@@ -453,12 +454,9 @@ const CATEGORIES = [
       {
         name: 'عصائر فريش', en: 'Fresh juices',
         items: [
-          { id: 'juice-banana-milk',     name: 'موز باللبن',       en: 'Banana milkshake' },
-          { id: 'juice-orange',          name: 'برتقال',           en: 'Orange juice' },
-          { id: 'juice-strawberry-milk', name: 'فراوله باللبن',    en: 'Strawberry milkshake' },
-          { id: 'juice-date-milk',       name: 'تمر باللبن',       en: 'Date milkshake' },
-          { id: 'juice-guava-milk',      name: 'جوافه باللبن',     en: 'Guava milkshake' },
-          { id: 'juice-lemon',           name: 'ليمون',            en: 'Lemon juice' }
+          { id: 'juice-orange', name: 'برتقال', en: 'Orange juice' },
+          { id: 'juice-lemon',  name: 'ليمون',  en: 'Lemon juice' },
+          { id: 'juice-mango',  name: 'مانجا',  en: 'Mango juice' }
         ]
       },
       {
@@ -638,6 +636,6 @@ const READY_BOXES = [
   },
   {
     id: 'kids-10', name: 'علبة ١٠ — حلو وفاكهة', en: 'Box 10 — Sweet and fruit',
-    items: [{ id: 'croissant-choco' }, { id: 'juice-banana-milk' }, { id: 'fruit-salad' }]
+    items: [{ id: 'croissant-choco' }, { id: 'juice-mango' }, { id: 'fruit-salad' }]
   }
 ];
