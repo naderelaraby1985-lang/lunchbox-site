@@ -121,6 +121,7 @@ const LUNCHBOX_CONFIG = {
       editWindowNote: 'التعديلات بتتقبل لحد ساعتين قبل التسليم على الأقل.',
       welcomeTitle: 'ابدأ من جديد',
       welcomeSub: 'فيه أوردر لسه بتجهزه — تحب تكمل ولا تبدأ غيره؟',
+      welcomeSubEmpty: 'اختار من اللي تحت وابدأ.',
       welcomeHistory: 'الطلبات السابقة',
       welcomeResume: 'تكملة اختيار الأصناف اللي اخترتها',
       welcomeUseOld: 'استخدام أوردر سابق والتعديل عليه',
@@ -134,6 +135,10 @@ const LUNCHBOX_CONFIG = {
       cancelDone: 'الطلب اتلغى — ومسجل في طلباتك السابقة',
       cancelledBadge: 'ملغي',
       sentTodayEmpty: 'مفيش أوردرات اتبعتت النهاردة.',
+      noDraft: 'لا يوجد أوردر لسه بتجهزه — اضغط «اطلب أوردر جديد» وابدأ.',
+      noHist: 'لا يوجد أوردرات سابقة.',
+      noTodayEdit: 'لا يوجد أوردر تم إرساله النهاردة تقدر تعدّل عليه.',
+      noTodayCancel: 'لا يوجد أوردر تقدر تلغيه النهاردة.',
       sentTitle: 'أوردرات اتبعتت',
       sentSub: 'اختار الأوردر اللي عايز تعدّله — هيفتح في الفاتورة، تعدّل وتعيد الإرسال على نفس المحادثة.',
       amendOrder: 'عدّل الطلب',
@@ -319,6 +324,7 @@ const LUNCHBOX_CONFIG = {
       editWindowNote: 'Edits are accepted up to at least 2 hours before delivery.',
       welcomeTitle: 'Start again',
       welcomeSub: 'You have an order in progress — continue it or start another?',
+      welcomeSubEmpty: 'Pick one below to start.',
       welcomeHistory: 'Previous orders',
       welcomeResume: 'Continue the items you picked',
       welcomeUseOld: 'Use a previous order and edit it',
@@ -332,6 +338,10 @@ const LUNCHBOX_CONFIG = {
       cancelDone: 'Order cancelled — kept in your previous orders',
       cancelledBadge: 'Cancelled',
       sentTodayEmpty: 'No orders were sent today.',
+      noDraft: 'There is no order in progress — tap “Order something new” to start.',
+      noHist: 'There are no previous orders.',
+      noTodayEdit: 'No order was sent today that you can edit.',
+      noTodayCancel: 'No order can be cancelled today.',
       sentTitle: 'Sent orders',
       sentSub: 'Pick the order you want to change — it opens on the invoice, you edit it and send the update on the same thread.',
       amendOrder: 'Edit this order',
@@ -993,33 +1003,40 @@ const LUNCHBOX_CONFIG = {
   function welcomeView() {
     var s = T();
     var hasDraft = allItems() > 0;
-    var hist = loadHistory();
-    var hasHist = hist.some(function (o) { return !o.cancelled; });
-    var hasToday = hist.some(function (o) { return !o.cancelled && isToday(o.at); });
-    var filledBoxes = order.boxes.filter(function (b) { return b.items.length; }).length;
     return '<section class="view">' +
       '<h1 class="view-title">' + s.welcomeTitle + '</h1>' +
-      '<p class="view-sub">' + (hasDraft ? s.welcomeSub : s.menuSub) + '</p>' +
+      '<p class="view-sub">' + (hasDraft ? s.welcomeSub : s.welcomeSubEmpty) + '</p>' +
       '<div class="welcome-card">' +
-        (hasDraft
-          ? '<div class="welcome-info"><b>' + s.grandTotal + ' · ' + money(grandTotal()) + '</b>' +
-            '<small>' + s.draftLine(allItems(), filledBoxes) + '</small></div>'
-          : '') +
-        '<button type="button" class="wbtn primary" data-neworder="1"><span class="wb-ico">＋</span><b>' + s.welcomeNew + '</b></button>' +
-        (hasDraft
-          ? '<a class="wbtn" href="' + lastRoute() + '"><span class="wb-ico">▶</span><b>' + s.welcomeResume + '</b></a>'
-          : '') +
-        (hasHist
-          ? '<a class="wbtn" href="#/pick"><span class="wb-ico">⧉</span><b>' + s.welcomeUseOld + '</b></a>'
-          : '') +
-        (hasToday
-          ? '<a class="wbtn" href="#/sent"><span class="wb-ico">✎</span><b>' + s.welcomeEditSent + '</b></a>'
-          : '') +
-        (hasToday
-          ? '<a class="wbtn" href="#/cancel"><span class="wb-ico">✕</span><b>' + s.welcomeCancel + '</b></a>'
-          : '') +
-        (hasHist ? '<a class="wlink" href="#/history">' + s.welcomeHistory + '</a>' : '') +
+        '<button type="button" class="wbtn primary" data-start="new"><span class="wb-ico">＋</span><b>' + s.welcomeNew + '</b></button>' +
+        '<button type="button" class="wbtn" data-start="resume"><span class="wb-ico">▶</span><b>' + s.welcomeResume + '</b></button>' +
+        '<button type="button" class="wbtn" data-start="old"><span class="wb-ico">⧉</span><b>' + s.welcomeUseOld + '</b></button>' +
+        '<button type="button" class="wbtn" data-start="sent"><span class="wb-ico">✎</span><b>' + s.welcomeEditSent + '</b></button>' +
+        '<button type="button" class="wbtn" data-start="cancel"><span class="wb-ico">✕</span><b>' + s.welcomeCancel + '</b></button>' +
+        '<div class="start-msg" id="startMsg" role="status" aria-live="polite" hidden></div>' +
+        '<a class="wlink" href="#/history">' + s.welcomeHistory + '</a>' +
       '</div></section>';
+  }
+
+  function startMsg(txt) {
+    var el = document.getElementById('startMsg');
+    if (!el) { toast(txt); return; }
+    el.textContent = txt;
+    el.hidden = false;
+    try { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+  }
+
+  function startAction(kind) {
+    var s = T(), hist = loadHistory();
+    var hasHist = hist.some(function (o) { return !o.cancelled; });
+    var hasToday = hist.some(function (o) { return !o.cancelled && isToday(o.at); });
+    if (kind === 'new') { newOrder(); return; }
+    if (kind === 'resume') {
+      if (allItems()) location.hash = lastRoute(); else startMsg(s.noDraft);
+      return;
+    }
+    if (kind === 'old') { if (hasHist) location.hash = '#/pick'; else startMsg(s.noHist); return; }
+    if (kind === 'sent') { if (hasToday) location.hash = '#/sent'; else startMsg(s.noTodayEdit); return; }
+    if (kind === 'cancel') { if (hasToday) location.hash = '#/cancel'; else startMsg(s.noTodayCancel); return; }
   }
 
   function newOrder() {
@@ -1706,6 +1723,8 @@ const LUNCHBOX_CONFIG = {
     var dupBtn = e.target.closest('[data-dup]');
     if (dupBtn) { duplicateBox(parseInt(dupBtn.getAttribute('data-dup'), 10)); return; }
 
+    var stBtn = e.target.closest('[data-start]');
+    if (stBtn) { startAction(stBtn.getAttribute('data-start')); return; }
     if (e.target.closest('[data-neworder]')) { newOrder(); return; }
     if (e.target.closest('[data-restart]')) { restartOrder(); return; }
 
@@ -1835,8 +1854,7 @@ const LUNCHBOX_CONFIG = {
   window.addEventListener('hashchange', function () { route(false); });
   applyDir();
   /* لو فيه أوردر لسه بتجهزه، أول حاجة بتظهر هي شاشة «ابدأ من جديد» */
-  if (allItems() || loadHistory().length) {
-    try { history.replaceState(null, '', '#/welcome'); } catch (e) { location.hash = '#/welcome'; }
-  }
+  /* شاشة البداية بأزرارها الخمسة ثابتة أول ما الموقع يفتح */
+  try { history.replaceState(null, '', '#/welcome'); } catch (e) { location.hash = '#/welcome'; }
   route(true);
 })();
