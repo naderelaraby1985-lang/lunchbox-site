@@ -692,7 +692,7 @@ const LUNCHBOX_CONFIG = {
       (multi ? backLink('#/s/' + c.id, s.backBranches) : backLink('#/menu', s.back)) +
       '<h1 class="view-title">' + (lang === 'en' ? c.en : c.name) + '</h1>' +
       '<p class="view-sub">' + hints.join('<br>') + '</p>' +
-      bar + blocks +
+      boxCtaBar() + bar + blocks +
       '<a class="btn btn-ghost view-box" href="#/box">' + s.boxTitle + ' (' + allItems() + ')</a>' +
       '</section>';
   }
@@ -752,6 +752,26 @@ const LUNCHBOX_CONFIG = {
       '</div>';
   }
 
+  /* شريط المرحلة الثابت — بيظهر في صفحة العلب وصفحات الأصناف */
+  function boxCtaBar() {
+    var s = T(), b = activeBox(), idx = order.active;
+    if (!allItems()) return '';
+    var prevHas = idx > 0 && order.boxes[idx - 1] && order.boxes[idx - 1].items.length;
+    return '<div class="box-cta">' +
+      '<div class="box-cta-row">' +
+      (b.items.length
+        ? '<button type="button" class="btn btn-red" data-finish="1">' + s.finishBox(boxName(idx)) + '</button>' +
+          '<a class="btn btn-ghost" href="#/menu">' + s.continueBox + '</a>'
+        : '<button type="button" class="btn btn-red" data-finishorder="1">' + s.finishOrder + '</button>' +
+          '<a class="btn btn-ghost" href="#/menu">' + s.addNewBox + '</a>') +
+      '</div>' +
+      (idx > 0
+        ? '<button type="button" class="btn btn-ghost box-cta-repeat" data-repeatprev="' + (idx - 1) + '"' +
+          (prevHas ? '' : ' disabled') + '>' + s.repeatPrevOf(boxName(idx - 1)) + '</button>'
+        : '') +
+      '</div>';
+  }
+
   function boxView() {
     var s = T();
     var b = activeBox();
@@ -800,23 +820,7 @@ const LUNCHBOX_CONFIG = {
     var links = '<div class="foot-links"><a href="#/order">' + s.invoiceTitle + ' · ' + money(allTotal()) + '</a>' + histLink() +
       '<button type="button" class="danger" data-restart="1">' + s.restart + '</button></div>';
 
-    /* شريط ثابت فوق المحتوى: زرارين المرحلة جنب بعض + تكرار العلبة السابقة تحيتهم */
-    var prevHas = idx > 0 && order.boxes[idx - 1] && order.boxes[idx - 1].items.length;
-    var cta = '<div class="box-cta">' +
-      '<div class="box-cta-row">' +
-      (b.items.length
-        ? '<button type="button" class="btn btn-red" data-finish="1">' + s.finishBox(boxName(idx)) + '</button>' +
-          '<a class="btn btn-ghost" href="#/menu">' + s.continueBox + '</a>'
-        : '<button type="button" class="btn btn-red" data-finishorder="1">' + s.finishOrder + '</button>' +
-          '<a class="btn btn-ghost" href="#/menu">' + s.addNewBox + '</a>') +
-      '</div>' +
-      (idx > 0
-        ? '<button type="button" class="btn btn-ghost box-cta-repeat" data-repeatprev="' + (idx - 1) + '"' +
-          (prevHas ? '' : ' disabled') + '>' + s.repeatPrevOf(boxName(idx - 1)) + '</button>'
-        : '') +
-      '</div>';
-
-    return '<section class="view">' + head + cta + boxStepper() + dup + panel + links + '</section>';
+    return '<section class="view">' + head + boxCtaBar() + boxStepper() + dup + panel + links + '</section>';
   }
 
   /* ---------------- تاريخ الطلبات ---------------- */
@@ -1116,6 +1120,8 @@ const LUNCHBOX_CONFIG = {
     var bits = entryBits({ id: it.id, wrap: wrap, salad: salad, qty: 1 });
     var msg = T().added(nm(it) + (bits.length ? ' — ' + bits.join(' · ') : ''));
     closeSheetNav();
+    /* إعادة رسم الصفحة عشان شريط المرحلة يظهر/يتحدّث على طول */
+    if (routeName() === 'section' || routeName() === 'box') renderRoute();
     renderChrome();
     toast(msg);
   }
@@ -1127,7 +1133,9 @@ const LUNCHBOX_CONFIG = {
     var found = null;
     b.items.forEach(function (e) { if (e.id === id && !e.wrap && !e.salad) found = e; });
     if (found) found.qty += 1; else b.items.push({ id: id, wrap: '', salad: '', qty: 1 });
-    save(); renderChrome();
+    save();
+    if (routeName() === 'section' || routeName() === 'box') renderRoute();
+    renderChrome();
     toast(T().added(nm(it)));
   }
 
@@ -1319,18 +1327,24 @@ const LUNCHBOX_CONFIG = {
     }
     if (idx < n - 1) {
       order.active = idx + 1;
-      save(); app.innerHTML = boxView(); renderChrome();
+      save(); showBoxView();
       toast(s.boxReady(boxName(idx)));
       return;
     }
     if (n === 1) {
       order.boxes.push(newBox());
       order.active = 1;
-      save(); app.innerHTML = boxView(); renderChrome();
+      save(); showBoxView();
       toast(s.boxReady(boxName(idx)));
       return;
     }
     location.hash = '#/order';
+  }
+
+  /* لو إنت في صفحة تانية، ارجع لصفحة العلب بالراوتر بدل ما ترسمها فوق */
+  function showBoxView() {
+    if (routeName() === 'box') { app.innerHTML = boxView(); renderChrome(); }
+    else location.hash = '#/box';
   }
 
   /* خلصت علبة — تقدر تنهي الأوردر كله أو تضيف علبة جديدة */
@@ -1349,7 +1363,7 @@ const LUNCHBOX_CONFIG = {
     if (!src) return;
     var b = activeBox();
     b.items = src.items.map(function (e) { return { id: e.id, wrap: e.wrap || '', salad: e.salad || '', qty: e.qty || 1 }; });
-    save(); app.innerHTML = boxView(); renderChrome();
+    save(); showBoxView();
     toast(T().dupDone);
   }
 
