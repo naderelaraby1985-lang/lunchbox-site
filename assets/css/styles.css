@@ -724,3 +724,18 @@ section{ padding:30px 16px; }
 .payrow .tool{ margin-inline-start:auto; }
 .hist-box li .hist-price{ flex:0 0 auto; white-space:nowrap; font-weight:800; color:var(--navy); }
 .hist-box li > span:first-child{ flex:1 1 auto; min-width:0; }
+
+/* ---------- الشريط السفلي: ثابت فوق كل حاجة وبيتحرك بسلاسة ---------- */
+.sticky{
+  position:fixed; bottom:0; inset-inline:0; z-index:70;
+  transform:translateZ(0); -webkit-transform:translateZ(0);
+  will-change:transform;
+  padding-bottom:calc(12px + env(safe-area-inset-bottom, 0px));
+}
+.sticky .btn{ white-space:nowrap; }
+@media (max-width:400px){
+  .sticky{ gap:8px; padding-inline:12px; }
+  .sticky .btn{ padding:12px 14px; font-size:13.5px; }
+  .sticky-info b{ font-size:13px; }
+  .sticky-info small{ font-size:11px; }
+}

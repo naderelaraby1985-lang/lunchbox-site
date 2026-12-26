@@ -1080,8 +1080,9 @@ const LUNCHBOX_CONFIG = {
   function addBox() {
     order.boxes.push(newBox());
     order.active = order.boxes.length - 1;
-    save(); renderChrome();
-    if (routeName() === 'order') app.innerHTML = invoiceView(); else app.innerHTML = boxView();
+    save();
+    if (routeName() === 'box') { app.innerHTML = boxView(); renderChrome(); }
+    else location.hash = '#/box';
     toast(T().boxAdded);
   }
 
@@ -1160,12 +1161,18 @@ const LUNCHBOX_CONFIG = {
     $('#brandSub').textContent = lang === 'en' ? 'لانش بوكس' : 'LUNCH BOX';
     $('#footText').innerHTML = s.footer;
     var rn = routeName();
-    $('#stickyCount').textContent = n
-      ? (lang === 'en' ? n + (n === 1 ? ' item · ' : ' items · ') + money(grandTotal()) : n + ' صنف · ' + money(grandTotal()))
-      : (lang === 'en' ? 'Your order is empty' : 'طلبك فاضي');
-    $('#stickyHint').textContent = n
-      ? (lang === 'en' ? boxes + (boxes === 1 ? ' box' : ' boxes') + ' in this order' : boxes + ' علبة في الطلب')
-      : (lang === 'en' ? 'Start picking items' : 'ابدأ اختيار الأصناف');
+    if (rn === 'box' && n) {
+      /* في صفحة العلب الشريط بيعرض العلبة اللي إنت فيها */
+      $('#stickyCount').textContent = boxName(order.active);
+      $('#stickyHint').textContent = T().stepOf(order.active, order.boxes.length) + ' · ' + money(grandTotal());
+    } else {
+      $('#stickyCount').textContent = n
+        ? (lang === 'en' ? n + (n === 1 ? ' item · ' : ' items · ') + money(grandTotal()) : n + ' صنف · ' + money(grandTotal()))
+        : (lang === 'en' ? 'Your order is empty' : 'طلبك فاضي');
+      $('#stickyHint').textContent = n
+        ? (lang === 'en' ? boxes + (boxes === 1 ? ' box' : ' boxes') + ' in this order' : boxes + ' علبة في الطلب')
+        : (lang === 'en' ? 'Start picking items' : 'ابدأ اختيار الأصناف');
+    }
     var btn = $('#stickyBtn');
     if (rn === 'order') {
       btn.textContent = s.orderBtn; btn.className = 'btn btn-wa'; btn.disabled = !n;
