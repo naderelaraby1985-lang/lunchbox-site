@@ -12,7 +12,7 @@
    ============================================================ */
 /* رقم البناء — بيتربط بكل ملفات الموقع عشان المتصفح مايفضلش يقرا نسخة قديمة من الكاش.
    زوّده مع كل بناء جديد (نفس الرقم اللي في index.html ?v=). */
-const BUILD_VERSION = '5.5';
+const BUILD_VERSION = '5.6';
 
 const PRICING = {
   /* ---- فرع الفراخ ---- */
@@ -222,6 +222,25 @@ const BREAD_META = {
   'plate-small':  { portion: 0.80 },
   'plate-medium': { portion: 1.00 },
   'plate-large':  { portion: 1.40 }
+};
+
+/* كمية الحشو بالجرام للسندوتش القياسي (على فينو متوسط ×1.00) — بتتضاعف بنسبة العيش:
+   بيتي بان ×0.80 · كيذر ×1.05 · فينو فرنساوي ×1.35 · طبق كبير ×1.40
+   وسعر أي سندوتش = (الجرام ÷ 100) × سعر الـ100 جرام + سعر العيش + السلطة. */
+const GRAMS = {
+  /* لحوم وفراخ */
+  'chicken-burger': 100, 'chicken-kofta': 90, 'chicken-shawarma': 90, 'nuggets': 80,
+  'pane': 100, 'shish-tawook': 100, 'chicken-luncheon': 50, 'turkey': 50,
+  'sausage': 70, 'kofta': 90, 'kibbeh': 80, 'liver-alexandrian': 80,
+  'liver-fried': 80, 'beef-shawarma': 90, 'hawawshi-full': 120, 'hawawshi-half': 60,
+  'hawawshi-mini': 40, 'sambousek': 60, 'hot-dog': 70, 'pastirma': 40,
+  'luncheon': 50, 'shrimp': 80, 'calamari': 80, 'fish-fillet': 100, 'tuna': 70,
+  /* جبن */
+  'cheese-roumy': 50, 'cheese-flamank': 50, 'cheese-cheddar': 45,
+  'cheese-white': 60, 'cheese-baramili': 60, 'cheese-labneh': 60,
+  /* بطاطس وفول */
+  'foul': 90, 'taameya': 80, 'fries': 90, 'fries-sticks': 70, 'chips': 40,
+  'boiled-egg': 60, 'fried-egg': 60, 'egg-pastirma': 70, 'baba-ghanoush': 70
 };
 
 /* سعر إضافة السلطة جوه السندوتش (أقل من سعر الطبق الكامل بتاعها) */

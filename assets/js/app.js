@@ -488,10 +488,19 @@ const LUNCHBOX_CONFIG = {
     return m ? m.portion : 1;
   }
   function saladAddOf(id) { return (id && SALAD_ADD[id]) ? SALAD_ADD[id] : 0; }
+  /* الجرامات: كمية الحشو للسندوتش القياسي × نسبة العيش */
+  function gramsOf(id) { return (typeof GRAMS !== 'undefined' && GRAMS[id]) ? GRAMS[id] : 0; }
+  function gramsFor(id, wrap) {
+    var g = gramsOf(id);
+    return g ? Math.round(g * portionOf(wrap)) : 0;
+  }
+  function egp100Of(id) { var g = gramsOf(id); return g ? (priceOf(id) * 100 / g) : 0; }
 
   /* سعر الساندوتش = سعر العيش + (سعر الصنف × كمية الصنف اللي بياخدها الرغيف) + السلطة */
   function entryPrice(e) {
-    var base = priceOf(e.id) * portionOf(e.wrap);
+    /* السعر من الجرامات: (الجرام ÷ 100) × سعر الـ100 جم */
+    var g = gramsFor(e.id, e.wrap);
+    var base = g ? (g / 100) * egp100Of(e.id) : priceOf(e.id) * portionOf(e.wrap);
     var wrap = e.wrap ? priceOf(wrapId(e.wrap)) : 0;
     var sal = e.salad ? saladAddOf(e.salad) : 0;
     return round05(base + wrap + sal);
@@ -519,6 +528,8 @@ const LUNCHBOX_CONFIG = {
   }
   function entryBits(e) {
     var bits = [];
+    var g = gramsFor(e.id, e.wrap);
+    if (g) bits.push(g + ' جم');
     if (e.wrap) {
       bits.push(wrapLabel(e.wrap));
       if (e.wrap.charAt(0) === 'p') bits.push(T().spoon);
@@ -1322,6 +1333,7 @@ const LUNCHBOX_CONFIG = {
     var kcal = Math.round(kcalOf(sheetItem.id) * p + addK);
     return '<button type="button" class="wopt' + (on ? ' on' : '') + '" data-wrap="' + wrap + '">' +
       '<span class="wopt-n">' + label + (p !== 1 ? '<i class="wopt-x">×' + p + '</i>' : '') + '</span>' +
+      (gramsFor(sheetItem.id, wrap) ? '<span class="wopt-g">' + gramsFor(sheetItem.id, wrap) + ' جم</span>' : '') +
       '<span class="wopt-k">' + kcalText(kcal) + '</span>' +
       '<span class="wopt-p">' + money(price) + '</span>' +
       (isPlate ? '<span class="wopt-sp"><img src="' + asset('images/items/spoon.svg') + '" alt="">' + T().spoon + '</span>' : '') +
@@ -1766,6 +1778,21 @@ const LUNCHBOX_CONFIG = {
     app.innerHTML = historyView();
     toast(s.clearHistoryDone);
   }
+
+  /* ---------------- شاشة اللوجو ---------------- */
+  (function splash() {
+    var el = $('#splash');
+    if (!el) return;
+    var gone = false;
+    function done() {
+      if (gone) return;
+      gone = true;
+      el.classList.add('gone');
+      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 60);
+    }
+    el.addEventListener('animationend', function (e) { if (e.animationName === 'splashOut') done(); });
+    setTimeout(done, 2200); /* أمان لو الأنيميشن ما اشتغلتش */
+  })();
 
   /* ---------------- الأحداث ---------------- */
   document.addEventListener('click', function (e) {
