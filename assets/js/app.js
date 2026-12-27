@@ -585,8 +585,15 @@ const LUNCHBOX_CONFIG = {
   /* ---------------- أدوات ---------------- */
   function asset(p) { return p + '?v=' + BUILD_VERSION; }
 
+  function photoOf(id) {
+    var k = (typeof PHOTOS !== 'undefined' && PHOTOS[id]) ? PHOTOS[id] : id;
+    return k;
+  }
+  function photoImg(key, cls, alt) {
+    return '<img class="' + (cls || '') + '" src="' + asset('images/items/' + key + '.jpg') + '" alt="' + (alt || '') + '" loading="lazy">';
+  }
   function img(it, cls) {
-    return '<img class="' + (cls || '') + '" src="' + asset('images/items/' + it.id + '.svg') + '" alt="' + nm(it) + '" loading="lazy">';
+    return '<img class="' + (cls || '') + '" src="' + asset('images/items/' + photoOf(it.id) + '.jpg') + '" alt="' + nm(it) + '" loading="lazy">';
   }
   function toast(msg) {
     var t = $('#toast');
@@ -728,7 +735,8 @@ const LUNCHBOX_CONFIG = {
     var s = T();
     var thumbs, meta;
     if (c.readyBoxes) {
-      thumbs = READY_BOXES.slice(0, featured ? 3 : 1).map(function (rb) { return img(ITEMS[rb.items[0].id], 'thumb'); }).join('');
+      thumbs = c.photo ? photoImg(c.photo, 'thumb', lang === 'en' ? c.en : c.name)
+        : READY_BOXES.slice(0, featured ? 3 : 1).map(function (rb) { return img(ITEMS[rb.items[0].id], 'thumb'); }).join('');
       meta = '<small>' + READY_BOXES.length + ' ' + (lang === 'en' ? 'ready boxes' : 'علبة جاهزة') + '</small>';
     } else {
       var items = catItems(c);
@@ -751,8 +759,9 @@ const LUNCHBOX_CONFIG = {
     var s = T();
     var first = c.readyBoxes ? ITEMS[READY_BOXES[0].items[0].id] : ITEMS[catItems(c)[0].id];
     var lbl = lang === 'en' ? (c.shortEn || c.en) : (c.short || c.name);
+    var pic = c.photo ? photoImg(c.photo, 'thumb', lbl) : img(first, 'thumb');
     return '<a class="cat-card" href="#/s/' + c.id + '">' +
-      '<span class="sec-thumbs">' + img(first, 'thumb') + '</span>' +
+      '<span class="sec-thumbs">' + pic + '</span>' +
       '<b>' + lbl + '</b></a>';
   }
 
@@ -760,7 +769,7 @@ const LUNCHBOX_CONFIG = {
   function roundCard(c) {
     var s = T(), first, meta;
     if (c.readyBoxes) {
-      first = img(ITEMS[READY_BOXES[0].items[0].id], 'round-img');
+      first = c.photo ? photoImg(c.photo, 'round-img', lang === 'en' ? c.en : c.name) : img(ITEMS[READY_BOXES[0].items[0].id], 'round-img');
       meta = READY_BOXES.length + ' ' + (lang === 'en' ? 'ready boxes' : 'علبة جاهزة');
     } else {
       var items = catItems(c);
